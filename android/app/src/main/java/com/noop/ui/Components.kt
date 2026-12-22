@@ -148,6 +148,29 @@ fun Modifier.frostedCardSurface(
             val fill = Palette.surfaceRaised.copy(alpha = Palette.surfaceRaised.alpha * op)
             val border = Palette.hairline.copy(alpha = Palette.hairline.alpha * op)
 
+            // FORK: the Aura card in the dark: a flat fill, a whisper of the tint from the top corner and a
+            // lit top edge instead of an outline (docs/FORK_CHANGES.md, FC-013).
+            if (!Palette.isLight) {
+                drawRoundRect(color = fill, cornerRadius = corner)
+                if (tint != null) {
+                    drawRoundRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(tint.copy(alpha = 0.075f * washStrength * op), Color.Transparent),
+                            center = Offset(size.width * 0.12f, 0f),
+                            radius = maxOf(size.width * 0.75f, size.height).coerceAtLeast(1f),
+                        ),
+                        cornerRadius = corner,
+                    )
+                }
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.055f * op), Color.White.copy(alpha = 0.012f * op)),
+                    ),
+                    cornerRadius = corner,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+                return@drawBehind
+            }
             if (tint == null) {
                 // NEUTRAL card (iOS FrostedCardSurface tint == nil): a FLAT raised surface — no vertical
                 // bevel gradient, no accent wash, and a PLAIN hairline border (no accent bias).
@@ -668,7 +691,6 @@ fun <T> SegmentedPillControl(
             .height(36.dp)
             .clip(outerShape)
             .background(Palette.surfaceInset)
-            .border(1.dp, Palette.hairline, outerShape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -682,7 +704,8 @@ fun <T> SegmentedPillControl(
             val pillShape = RoundedCornerShape(50)
             val pillBg = if (selected) {
                 if (Palette.isLight) Modifier.background(Palette.accent, pillShape)
-                else Modifier.background(Brush.linearGradient(*Palette.goldGradient.toTypedArray()), pillShape)
+                // FORK: a quiet lit pill, as the Aura chips (FC-013); upstream fills it with the accent ramp.
+                else Modifier.background(Palette.accentMuted, pillShape)
             } else {
                 Modifier
             }
@@ -711,7 +734,7 @@ fun <T> SegmentedPillControl(
                     overflow = if (adaptsToAvailableWidth) TextOverflow.Ellipsis else TextOverflow.Clip,
                     color = when {
                         selected && Palette.isLight -> androidx.compose.ui.graphics.Color.White
-                        selected -> Palette.goldDeepText
+                        selected -> Palette.accentHover // FORK: FC-013.
                         !itemEnabled -> Palette.textTertiary.copy(alpha = 0.45f)
                         else -> Palette.textTertiary
                     },
@@ -1136,7 +1159,7 @@ fun RecoveryRing(
         startDeg = -90f,
         spanDeg = 288f,
         coreDot = Palette.gold,
-        wordmark = "NOOP",
+        wordmark = uiString(R.string.app_name).uppercase(), // FORK: this version's name (FC-016).
         modifier = modifier,
     )
 }
@@ -1308,8 +1331,8 @@ fun ScreenScaffold(
                 // backdrop paints behind and around the glass, while the scrolling content still stops
                 // clear of the bar. Zero when the overlay is off, so the slot layout is untouched.
                 .padding(
-                    start = 28.dp,
-                    end = 28.dp,
+                    start = Metrics.screenGutter, // FORK: FC-013.
+                    end = Metrics.screenGutter,
                     top = topPadding,
                     bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
                 ),
@@ -1474,7 +1497,13 @@ fun LazyScreenScaffold(
         LazyColumn(
             modifier = listModifier,
             state = listState,
-            contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(
+                start = Metrics.screenGutter, // FORK: FC-013.
+                top = topPadding,
+                end = Metrics.screenGutter,
+                // FORK: clear the floating bar, as ScreenScaffold does; upstream leaves the last row under it.
+                bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
+            ),
             // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
             // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
             // the iOS-compact section rhythm).

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header of the fitness group on NOOP's More page. -->
+    <string name="fitness_more_group">Fitness</string>
+    <!-- Shared fitness screen pieces (core-ui FitnessComponents). -->
+    <string name="fitness_back">Back</string>
+    <string name="fitness_cancel">Cancel</string>
+    <string name="fitness_save">Save</string>
+</resources>

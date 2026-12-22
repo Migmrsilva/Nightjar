@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NOOP</string>
+    <string name="app_name">Nightjar</string>
     <string name="widget_description">今日的恢复、充能与负荷情况，以及实时心率和手环电量，一目了然。</string>
     <string name="widget_compact_name">NOOP 迷你组件</string>
     <string name="widget_compact_description">精简版的恢复、充能与负荷小组件，带实时心率与手环电量显示。</string>
@@ -702,7 +702,7 @@
     <string name="l10n_onboarding_screen_dark_ae1ef014">深色</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_06356290">预估最大心率 · %1$s bpm</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_622da889">预估最大心率 %1$s bpm</string>
-    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">每一次心跳，每一个日夜。我们将其交织成一幅专属于您的健康画卷。欢迎来到 NOOP。</string>
+    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">每一次心跳，每一个日夜。我们将其交织成一幅专属于您的健康画卷。欢迎来到 Nightjar。</string>
     <string name="l10n_onboarding_screen_find_your_strap_fe460461">寻找您的手环</string>
     <string name="l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d">此设备不支持 Health Connect（健康连接）。</string>
     <string name="l10n_onboarding_screen_height_3f608b49">身高</string>
@@ -726,7 +726,7 @@
     <string name="l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783">后台可以继续导入，您先完成剩余设置</string>
     <string name="l10n_onboarding_screen_watch_your_heart_live_8c9c1267">实时关注您的心跳</string>
     <string name="l10n_onboarding_screen_weight_69c0b815">体重</string>
-    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">NOOP 能做什么</string>
+    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Nightjar 能做什么</string>
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">您将收获什么</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">连接成功。</string>
     <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">您的健康档案，从这里开始。</string>
@@ -1815,7 +1815,7 @@
     <string name="onboarding_cta_begin">开始</string>
     <string name="onboarding_cta_continue">继续</string>
     <string name="onboarding_cta_save_continue">保存并继续</string>
-    <string name="onboarding_cta_enter">进入 NOOP</string>
+    <string name="onboarding_cta_enter">进入 Nightjar</string>
     <string name="onboarding_three_promises">三个安静的承诺。</string>
     <string name="onboarding_recovery_body">一个简洁的圆环将 HRV、静息心率和睡眠汇总成直观结果，帮助你判断该加把劲还是该休息。</string>
     <string name="onboarding_live_hr_body">连接 WHOOP、心率带或健身器械，即可实时查看每一次心跳，并使用与你的个人资料相匹配的心率区间。其他服务中已有历史数据？可从 WHOOP、Apple 健康、Oura、Fitbit 或 Garmin 导入。</string>

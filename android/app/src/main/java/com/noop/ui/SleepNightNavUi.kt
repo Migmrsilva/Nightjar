@@ -116,6 +116,16 @@ private fun SleepTime(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
     }
 }
 
+/** FORK: what a night header can do; null where the action is not available (docs/FORK_CHANGES.md, FC-013). */
+internal class NightNavActions(
+    val older: (() -> Unit)?,
+    val newer: (() -> Unit)?,
+    val pickDate: (() -> Unit)?,
+    val editTimes: (() -> Unit)?,
+    val delete: (() -> Unit)?,
+    val addNap: (() -> Unit)?,
+)
+
 /**
  * Hero header with ◀/▶ to browse past nights plus an accent-tinted center block that
  * mirrors the Today page's date-nav: tapping the block opens a [DatePickerDialog] to jump
@@ -141,6 +151,8 @@ internal fun NightNavHeader(
     onDeleteSession: (SleepSession) -> Unit = {},
     onAddNap: (Long, Long) -> Unit = { _, _ -> },
     onPickNightDate: ((LocalDate) -> Unit)? = null,
+    // FORK: draws in place of the header below and gets the same actions (docs/FORK_CHANGES.md, FC-013).
+    content: (@Composable (NightNavActions) -> Unit)? = null,
 ) {
     val canGoOlder = offset < lastIndex
     val canGoNewer = offset > 0
@@ -509,7 +521,26 @@ internal fun NightNavHeader(
     val dateLabel = clockParts?.getOrNull(0)
     val timeLabel = clockParts?.getOrNull(1)
 
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
+    // Opens on the window the header shows (the whole bridged night), as the pencil below does (#1492).
+    val openEditor: () -> Unit = {
+        session?.let {
+            val shown = SleepGroupEdit.groupWindow(heroGroup)
+            sleepEditDraft = SleepTimeEditDraft(shown?.first ?: it.effectiveStartTs, shown?.second ?: it.endTs)
+            showTimeChoice = true
+        }
+    }
+    if (content != null) {
+        content(
+            NightNavActions(
+                older = if (canGoOlder) ({ onNavigate(offset + 1) }) else null,
+                newer = if (canGoNewer) ({ onNavigate(offset - 1) }) else null,
+                pickDate = if (onPickNightDate != null) ({ showDatePicker = true }) else null,
+                editTimes = if (session != null) openEditor else null,
+                delete = if (session != null) ({ showDeleteConfirm = true }) else null,
+                addNap = if (session != null) ({ addingNapStart = true }) else null,
+            ),
+        )
+    } else Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Metrics.selectorSpacing),

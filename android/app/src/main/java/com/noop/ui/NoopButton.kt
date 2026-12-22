@@ -68,7 +68,7 @@ private object NoopButtonMetrics {
     /** Standard control height (48). */
     val height = 48.dp
     /** Corner radius (14) — softer than a card, not a pill. */
-    val cornerRadius = 14.dp
+    val cornerRadius = 24.dp // FORK: 14 upstream; the look's round buttons (FC-013).
     /** Horizontal label inset. */
     val hPadding = 18.dp
     /** Spacing between a leading icon and the label. */
@@ -87,7 +87,7 @@ private object NoopButtonMetrics {
 
 /** The reset accent blue (iOS `StrandPalette.accent`: #234F9E light / #60A0E0 dark). */
 private val noopAccentBlue: Color
-    @Composable get() = if (Palette.isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
+    @Composable get() = Palette.accent // FORK: the look's accent (docs/FORK_CHANGES.md, FC-013).
 
 /** Crisp white label/icon on accent + critical fills (iOS `goldDeepText` = #FFFFFF post-reset). */
 private val noopOnFill: Color = Color(0xFFFFFFFF)
@@ -102,7 +102,8 @@ private data class NoopButtonAppearance(
 @Composable
 private fun appearanceFor(kind: NoopButtonKind): NoopButtonAppearance = when (kind) {
     NoopButtonKind.Primary -> NoopButtonAppearance(
-        fill = noopAccentBlue, label = noopOnFill, border = null,
+        // FORK: dark ink on the bright accent, white on the deep one, so the label stays readable (FC-013).
+        fill = noopAccentBlue, label = if (Palette.isLight) noopOnFill else com.noop.ui.aura.AuraColors.ink, border = null,
     )
     NoopButtonKind.Secondary -> NoopButtonAppearance(
         fill = Palette.surfaceRaised, label = Palette.textPrimary, border = Palette.hairline,

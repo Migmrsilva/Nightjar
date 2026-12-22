@@ -22,6 +22,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.update
 
 /**
  * PRD-K5: the scheduled Coach morning brief (Android twin of Swift `CoachBriefScheduler`).
@@ -162,6 +163,7 @@ object CoachBriefScheduler {
     private suspend fun publishToWidget(context: Context, text: String?) {
         writeBriefToWidgetPrefs(context, text)
         if (text != null) {
+            com.noop.widget.WidgetSnapshotStore.revision.update { it + 1 } // FORK: FC-013.
             runCatching { com.noop.widget.CoachBriefGlanceWidget().updateAll(context.applicationContext) }
         }
     }

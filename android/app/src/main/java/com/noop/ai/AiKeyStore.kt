@@ -37,6 +37,11 @@ object AiKeyStore {
     private const val KEY_CUSTOM_AUTH_HEADER = "custom_auth_header"
     private const val KEY_CUSTOM_CONNECTED = "custom_connected"
 
+    // FORK: Gemma on this phone (FC-015). Its own consent, so agreeing to a reading that never leaves the phone is
+    // not taken as agreeing to send the same figures to a cloud provider picked later.
+    private const val KEY_ON_DEVICE_CONNECTED = "on_device_connected"
+    private const val KEY_ON_DEVICE_CONSENT = "on_device_data_consent"
+
     /** Per-provider model preference key, so each provider remembers its own last model. */
     private fun modelKey(provider: AiProvider) = "model_${provider.name}"
 
@@ -88,6 +93,7 @@ object AiKeyStore {
      * another provider's (or an arbitrary Custom) endpoint.
      */
     fun read(ctx: Context, provider: AiProvider): String? {
+        if (provider == AiProvider.GEMMA) return null // FORK: it has no key, so no other provider's is handed to it (FC-015).
         val key = read(ctx) ?: return null
         val owner = keyOwner(ctx)
         return when {
@@ -139,13 +145,16 @@ object AiKeyStore {
         prefs(ctx).getString(modelKey(provider), null)?.takeIf { it.isNotBlank() }
             ?: provider.defaultModel
 
+    /** The chosen provider's consent flag: one for every provider that sends data out, one for Gemma (FC-015). */
+    private fun consentKey(ctx: Context) = if (readProvider(ctx) == AiProvider.GEMMA) KEY_ON_DEVICE_CONSENT else KEY_CONSENT
+
     /** Persist the data-access consent flag. */
     fun saveConsent(ctx: Context, consent: Boolean) {
-        prefs(ctx).edit().putBoolean(KEY_CONSENT, consent).apply()
+        prefs(ctx).edit().putBoolean(consentKey(ctx), consent).apply()
     }
 
     /** Read the data-access consent flag (default false — privacy-safe; no metrics sent until on). */
-    fun readConsent(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_CONSENT, false)
+    fun readConsent(ctx: Context): Boolean = prefs(ctx).getBoolean(consentKey(ctx), false)
 
     // --- Custom (OpenAI-compatible / local LLM) provider settings ---
 
@@ -178,4 +187,22 @@ object AiKeyStore {
     /** Read the Custom-provider committed flag (default false). */
     fun readCustomConnected(ctx: Context): Boolean =
         prefs(ctx).getBoolean(KEY_CUSTOM_CONNECTED, false)
+
+    // --- FORK: Gemma on this phone (FC-015) ---
+
+    /** True once a provider has been picked, so a first visit can start on the free one. */
+    fun hasChosenProvider(ctx: Context): Boolean = prefs(ctx).contains(KEY_PROVIDER)
+
+    fun saveOnDeviceConnected(ctx: Context, connected: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_ON_DEVICE_CONNECTED, connected).apply()
+    }
+
+    fun readOnDeviceConnected(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ON_DEVICE_CONNECTED, false)
+
+    /** True when the chosen provider can answer: a key, a connected server, or Gemma switched on. */
+    fun isConfigured(ctx: Context): Boolean = when (readProvider(ctx)) {
+        AiProvider.GEMMA -> readOnDeviceConnected(ctx)
+        AiProvider.CUSTOM -> readCustomConnected(ctx)
+        else -> hasKey(ctx)
+    }
 }

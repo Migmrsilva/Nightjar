@@ -373,7 +373,10 @@ internal fun vitalsFor(
                 uiString(R.string.spo2_strap_estimate_caption)
             else if (d?.spo2Pct == null && spo2ToggleOn && spo2CandidateByDay.isEmpty())
                 uiString(R.string.spo2_toggle_on_no_data)
-            else uiString(spo2MissingCaptionRes(d?.let(spo2RawMean) != null)),
+            // FORK: Today shows the last reading with its date, so "no import" beside it was untrue (FC-013).
+            else history.lastOrNull { it.spo2Pct != null }?.let {
+                uiString(fitness.ui.R.string.aura_vital_last, "${it.spo2Pct!!.roundToInt()} %", lastChargeDateLabel(it.day))
+            } ?: uiString(spo2MissingCaptionRes(d?.let(spo2RawMean) != null)),
             value = d?.spo2Pct ?: d?.day?.let { spo2CandidateByDay[it] },
             format = { String.format("%.0f", it) },
             deltaText = deltaText(d?.spo2Pct, previous { it.spo2Pct }, decimals = 0),

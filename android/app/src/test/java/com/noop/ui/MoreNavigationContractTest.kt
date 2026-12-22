@@ -48,7 +48,9 @@ class MoreNavigationContractTest {
         )
         assertTrue(
             "Bottom-tab selections must retain top-level state save/restore",
-            source.contains("if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)"),
+            // FORK: a tab whose own page is already open underneath returns to it; every other tap is unchanged (FC-013).
+            source.contains("if (dest.route != currentRoute) nav.openTab(dest.route)") &&
+                source.contains("if (!popBackStack(route, inclusive = false, saveState = start)) navigateTopLevel(route)"),
         )
     }
 }

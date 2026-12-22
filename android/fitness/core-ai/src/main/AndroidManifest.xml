@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fitness AI layer (docs/DECISIONS.md, D-044 to D-047). Network use is NOOP's existing INTERNET permission,
+  and only for a provider the user turns on.
+
+  - <queries>: lets the app see and bind the on-device AI helper app (Android 11+ package visibility).
+  - The provider hands one photo at a time to the helper, and gives the camera app a file to write the food
+    photo into. It is not exported; each use grants access to one file.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="fitness.ai.helper" />
+    </queries>
+
+    <application>
+        <provider
+            android:name="fitness.ai.ondevice.AiFileProvider"
+            android:authorities="${applicationId}.fitness.ai"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/fitness_ai_paths" />
+        </provider>
+    </application>
+</manifest>

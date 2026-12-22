@@ -73,6 +73,8 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sqrt
+import androidx.compose.material3.TextButton
+import fitness.ui.R as FitR
 
 // MARK: - Lab Book (Health Records pillar — v5) — Compose twin of LabBookView.swift
 //
@@ -453,11 +455,18 @@ private fun MarkerDetailSheet(
             SectionHeader("History", overline = "every reading you've entered")
             NoopCard {
                 Column {
-                    val reversed = readings.reversed()
+                    // FORK: the newest ten first, the rest behind a tap (FC-013).
+                    var all by remember(markerKey) { mutableStateOf(false) }
+                    val reversed = readings.reversed().let { if (all) it else it.take(LAB_HISTORY_FIRST) }
                     reversed.forEachIndexed { idx, row ->
                         HistoryRow(markerKey, row, onDelete)
                         if (idx < reversed.size - 1) {
                             Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.hairline))
+                        }
+                    }
+                    if (!all && readings.size > LAB_HISTORY_FIRST) {
+                        TextButton(onClick = { all = true }) {
+                            Text(stringResource(FitR.string.aura_history_more, readings.size - LAB_HISTORY_FIRST), style = NoopType.subhead, color = Palette.accent)
                         }
                     }
                 }
@@ -471,6 +480,9 @@ private fun MarkerDetailSheet(
         }
     }
 }
+
+/** Readings listed before "Show more" (FC-013). */
+private const val LAB_HISTORY_FIRST = 10
 
 @Composable
 private fun CorrelationResult(

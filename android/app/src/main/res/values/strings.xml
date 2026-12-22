@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NOOP</string>
+    <string name="app_name">Nightjar</string>
     <string name="widget_description">Today\'s Rest, Charge and Effort, with live heart rate and strap battery at a glance.</string>
     <string name="widget_hr_name">NOOP Heart Rate</string>
     <string name="widget_hr_description">Live heart rate with the last three hours as a trace.</string>
@@ -851,7 +851,7 @@
     <string name="l10n_onboarding_screen_dark_ae1ef014">Dark</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_06356290">Estimated max heart rate · %1$s bpm</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_622da889">Estimated max heart rate %1$s bpm</string>
-    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">Every beat, every night, every day, woven into one quiet picture of you. Welcome to NOOP.</string>
+    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">Every beat, every night, every day, woven into one quiet picture of you. Welcome to Nightjar.</string>
     <string name="l10n_onboarding_screen_find_your_strap_fe460461">Find your strap</string>
     <string name="l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d">Health Connect is not available on this device.</string>
     <string name="l10n_onboarding_screen_height_3f608b49">Height</string>
@@ -875,7 +875,7 @@
     <string name="l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783">This can run while you finish setup</string>
     <string name="l10n_onboarding_screen_watch_your_heart_live_8c9c1267">Watch your heart, live</string>
     <string name="l10n_onboarding_screen_weight_69c0b815">Weight</string>
-    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">What NOOP does</string>
+    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">What Nightjar does</string>
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">What to expect</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">You\'re connected.</string>
     <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Your thread starts here.</string>
@@ -2032,7 +2032,7 @@
     <string name="onboarding_cta_begin">Begin</string>
     <string name="onboarding_cta_continue">Continue</string>
     <string name="onboarding_cta_save_continue">Save &amp; continue</string>
-    <string name="onboarding_cta_enter">Enter NOOP</string>
+    <string name="onboarding_cta_enter">Enter Nightjar</string>
     <string name="onboarding_three_promises">Three quiet promises.</string>
     <string name="onboarding_recovery_body">A calm ring rolls HRV, resting heart rate and sleep into one read on whether to push or rest.</string>
     <string name="onboarding_live_hr_body">Connect a WHOOP, a heart-rate strap or a gym machine and watch each beat in real time, with zones that match your profile. Already have history elsewhere? Import it from WHOOP, Apple Health, Oura, Fitbit or Garmin.</string>

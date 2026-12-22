@@ -330,6 +330,9 @@ fun TodayScreen(
     // The #627 journal-reminder card links straight to the journal (Insights). Defaulted to a no-op so
     // the call site stays compiling; AppRoot binds it to nav.navigateTopLevel(Insights), same as Sleep.
     onOpenJournal: () -> Unit = {},
+    // FORK: the orb opens the breathing screen (docs/FORK_CHANGES.md, FC-013).
+    onOpenBreathe: () -> Unit = {},
+    onOpenTimeline: () -> Unit = {}, // FORK: FC-013.
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     val alert by viewModel.healthAlert.collectAsStateWithLifecycle()
@@ -952,19 +955,12 @@ fun TodayScreen(
     // figure and a Bluetooth-only user sees the on-device composite. Null until loaded / no night yet.
     var restScoreForDay by remember { mutableStateOf<Double?>(null) }
     LaunchedEffect(days, selectedDayKey, selectedDayOffset) {
-        val byDay = runCatching {
-            viewModel.repo.resolvedSeries("sleep_performance", "my-whoop", "0000-00-00", "9999-99-99",
-                strapDeviceId = viewModel.activeStrapId)
-                .values.associate { it.first to it.second }
-        }.getOrDefault(emptyMap())
+        val byDay = com.noop.ui.aura.RestReading.byDay(viewModel.repo, viewModel.activeStrapId) // FORK: FC-013, one resolver.
         // #977: the tail-fallback (latest scored night) is now freshness-gated. A live 5.0 whose sleep never
         // scores used to pin Rest to the weeks-old series tail forever while Charge advanced; if that tail is
         // stale, fall through to null so the Rest ring shows its needs-a-tracked-night state instead of a
         // frozen number. `selectedDayKey` is today's key at offset 0, so it anchors the freshness check.
-        val latest = byDay.entries.maxByOrNull { it.key }
-        restScoreForDay = freshRestScore(
-            todayValue = byDay[selectedDayKey], lastDay = latest?.key, lastValue = latest?.value,
-            isTodaySelected = selectedDayOffset == 0, today = selectedDayKey)
+        restScoreForDay = com.noop.ui.aura.RestReading.shown(byDay, selectedDayKey, isToday = selectedDayOffset == 0)
     }
 
     // The Rest tile's SPARKLINE series (#614 follow-up). The Rest tile's NUMBER is the Rest composite
@@ -975,11 +971,7 @@ fun TodayScreen(
     // feed it to the Rest tile instead. Now the sparkline tracks the Rest score. Empty until loaded.
     var restCompositeSpark by remember { mutableStateOf<List<Double>>(emptyList()) }
     LaunchedEffect(days, selectedDay, keyMetricsWindowDays) {
-        val byDay = runCatching {
-            viewModel.repo.resolvedSeries("sleep_performance", "my-whoop", "0000-00-00", "9999-99-99",
-                strapDeviceId = viewModel.activeStrapId)
-                .values.associate { it.first to it.second }
-        }.getOrDefault(emptyMap())
+        val byDay = com.noop.ui.aura.RestReading.byDay(viewModel.repo, viewModel.activeStrapId) // FORK: FC-013.
         val cutoff = selectedDay.minusDays((keyMetricsWindowDays - 1).toLong()).toString()
         val end = selectedDay.toString()
         restCompositeSpark = byDay.entries
@@ -1345,6 +1337,12 @@ fun TodayScreen(
         }
     }
 
+    // FORK: last night for the pill and card, through the funnel the Sleep ring uses (FC-013).
+    val nightReading by androidx.compose.runtime.produceState<com.noop.ui.aura.NightReading?>(null, displayMetric, days, viewModel.activeStrapId) {
+        val daily = displayMetric
+        value = if (daily == null) null else com.noop.ui.aura.loadNightReading(viewModel.repo, viewModel.activeStrapId, daily, days)
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1409,7 +1407,39 @@ fun TodayScreen(
         // space below NOOP"). Grouping them here removes those section gaps: the wordmark hangs 2dp under
         // the title, and Arrange rides the SAME row as the wordmark (wordmark dead-centre, Arrange trailing)
         // instead of claiming its own band.
-        Column(
+        // FORK: the Aura header; the upstream cluster below stays for the classic style (FC-013).
+        val auraStyle = com.noop.ui.aura.AuraPrefs.heroStyle
+        if (auraStyle != com.noop.ui.aura.HeroStyle.CLASSIC) {
+            Column(modifier = Modifier.fillMaxWidth().staggeredAppear(0)) {
+                com.noop.ui.aura.AuraTodayHeader(
+                    dayTitle = dayTitle,
+                    date = runCatching { LocalDate.parse(selectedDayKey) }.getOrNull() ?: selectedDay,
+                    selectedDay = selectedDay,
+                    battery = HeaderBatteryDisplay.resolve(
+                        activeIsWhoop = activeIsWhoop, connected = liveSnap.connected,
+                        strapPct = liveSnap.batteryPct, ringPct = ouraBatteryPct,
+                    ),
+                    syncText = com.noop.ui.aura.auraSyncText(
+                        SyncChipState.resolve(
+                            backfilling = liveSnap.backfilling, chunks = liveSnap.syncChunksThisSession,
+                            lastSyncAtSec = liveSnap.lastSyncAt, historySyncExperimental = liveSnap.historySyncExperimental,
+                            nowSec = System.currentTimeMillis() / 1000L, pagesBehind = liveSnap.pagesBehindAtConnect,
+                        ),
+                        connected = liveSnap.connected, scanning = liveSnap.scanning,
+                    ),
+                    onSync = if (liveSnap.connected || liveSnap.scanning) null else requestScan,
+                    unread = updateStore?.unreadCount ?: 0,
+                    onPickDay = { offset -> selectedDayOffset = offset },
+                    onAdd = onQuickActions,
+                    onOpenUpdates = onOpenUpdates,
+                    onOpenSettings = onOpenSettings,
+                    onOpenDevices = onOpenDevices,
+                )
+                scanHint?.let { hint ->
+                    Text(hint, style = NoopType.footnote, color = Palette.textSecondary, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        } else Column(
             modifier = Modifier.fillMaxWidth().staggeredAppear(0),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -1693,6 +1723,43 @@ fun TodayScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
+                            // FORK: the Aura hero, fed by the same resolved values as the card below (FC-013).
+                            val auraStyle = com.noop.ui.aura.AuraPrefs.heroStyle
+                            if (auraStyle != com.noop.ui.aura.HeroStyle.CLASSIC) {
+                                com.noop.ui.aura.AuraTodayHero(
+                                    style = auraStyle,
+                                    scores = com.noop.ui.aura.auraScores(
+                                        recovery = displayMetric?.recovery,
+                                        carriedCharge = lastScoredCharge?.value,
+                                        calibratingNights = recoveryCalibration,
+                                        strain = effortForDay,
+                                        rest = restScoreForDay,
+                                        effortScale = effortScale,
+                                        restPendingSync = restPendingSync(
+                                            restScore = restScoreForDay,
+                                            backfilling = live.backfilling,
+                                            historyPendingSync = live.historyPendingSync,
+                                            isTodaySelected = selectedDayOffset == 0,
+                                        ),
+                                        onCharge = { showChargeBreakdown = true },
+                                        onEffort = { onOpenMetric(HERO_EFFORT_METRIC_KEY) },
+                                        onRest = { onOpenMetric(HERO_REST_METRIC_KEY) },
+                                        onChargeInfo = { openGuide(ScoreSection.CHARGE) },
+                                        onEffortInfo = { openGuide(ScoreSection.EFFORT) },
+                                        onRestInfo = { openGuide(ScoreSection.REST) },
+                                    ),
+                                    night = nightReading,
+                                    strain = effortForDay,
+                                    recovery = displayMetric?.recovery,
+                                    sourceLabel = heroSourceLabel,
+                                    isToday = selectedDayOffset == 0,
+                                    onOpenBreathe = onOpenBreathe,
+                                    onOpenSleep = onOpenSleep,
+                                    modifier = Modifier.staggeredAppear(stagger),
+                                    date = selectedDay,
+                                    dayCard = { com.noop.ui.aura.AuraYourDayCard(viewModel, selectedDay, onOpenTimeline) },
+                                )
+                            } else
                             // The liquid hero CARD: a translucent near-black that floats over the day-of-sky
                             // so the rings + white count-up numbers stay crisp. A rounded 26 corner + a
                             // faint white hairline give it the frosted-glass edge of the iOS liquid heroCard
@@ -1946,6 +2013,12 @@ fun TodayScreen(
         // toggle is off or there's nothing to suggest. Save → a manual "Workout" row; × → dismissed forever.
         if (selectedDayOffset == 0) {
             item { AutoWorkoutNudgeCard(viewModel = viewModel, days = days) }
+        }
+        // FORK: the way into the editor, at the end of the page (FC-013).
+        if (com.noop.ui.aura.AuraPrefs.heroStyle != com.noop.ui.aura.HeroStyle.CLASSIC) {
+            item {
+                com.noop.ui.aura.AuraEditTodayButton { showLayoutEditor = true }
+            }
         }
         // Strap battery only while the link is up AND a real reading exists, a stale % from a
         // dropped connection must not present as live (#159).
@@ -2964,7 +3037,7 @@ private fun LiquidWordmark() {
         horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        "NOOP".forEach { ch ->
+        uiString(R.string.app_name).uppercase().forEach { ch -> // FORK: this version's name (FC-016).
             Text(
                 ch.toString(),
                 style = NoopType.number(16f, weight = FontWeight.Bold)
@@ -3475,9 +3548,8 @@ private fun SynthesisHeroCard(
                 color = Palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f), // FORK: a second weight beside it cut the word in half (FC-013).
             )
-            Spacer(Modifier.weight(1f))
             // S4 (#205): the one-word readiness read kept on the hero now the full Readiness card folded
             // into the Charge-ring tap. Push / Maintain / Rest; hidden when there isn't enough history.
             // Tapping it opens the Charge breakdown, where the full Readiness card now lives.
@@ -3778,7 +3850,7 @@ private fun HeroMetricRows(
                 Overline(uiString(R.string.today_section_recovery_vitals), modifier = Modifier.weight(1f))
                 // iOS `lastNightLine` — today's own "Last night · <date>" unless the shown vitals are a carry.
                 Text(
-                    if (carriedFromVitals) carriedCaption(vitalsDay!!.day).localized() else heroVitalsLastNightLine(),
+                    if (carriedFromVitals) carriedCaption(vitalsDay!!.day).localized() else com.noop.ui.aura.nightLabel(day?.day), // FORK: FC-013.
                     style = NoopType.caption,
                     color = Palette.textTertiary,
                 )
@@ -3816,13 +3888,6 @@ private fun HeroMetricRows(
             }
         }
     }
-}
-
-/** iOS `lastNightLine` — "Last night · <date>" where <date> is yesterday in "d MMM" form. */
-@Composable
-private fun heroVitalsLastNightLine(): String {
-    val d = LocalDate.now().minusDays(1)
-    return uiString(R.string.today_last_night_date, d.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())))
 }
 
 /** One iOS `vitalRow`: a 26dp mini liquid RING filled to [fraction] in [tint], the label (subhead,
@@ -4182,7 +4247,7 @@ private fun YourCardsSection(
     if (showCoachLauncher) {
         val ctx = LocalContext.current
         CoachLauncherSheet(
-            isConfigured = AiKeyStore.hasKey(ctx),
+            isConfigured = AiKeyStore.isConfigured(ctx), // FORK: Gemma and an own server need no key (FC-015).
             onPick = { prompt ->
                 showCoachLauncher = false
                 CoachHandoff.pendingPrompt = prompt
@@ -4252,6 +4317,7 @@ private fun YourCardsSection(
                     // "last night" with no provenance. iOS TodayView.sleepSourceSubtitle twin.
                     subtitleOverride = if (card == DashboardCard.STEPS_AVERAGE_30)
                         uiString(R.string.steps_average_coverage, stepsAverage30.second)
+                    else if (card == DashboardCard.BLOOD_OXYGEN) com.noop.ui.aura.carriedFrom(carriedDay ?: day, spo2Day) { it.spo2Pct } // FORK: FC-013.
                     else sleepSourceSubtitle(card, day),
                     // #706/#684: every card now opens its OWN detail, matching iOS. The Stress card -> Stress;
                     // the overnight vitals (HRV / Resting HR / Respiratory / SpO₂ / Skin Temp) + Fitness age /
@@ -5285,6 +5351,8 @@ private fun TodayLayoutEditorDialog(
                     )
                 }
 
+                com.noop.ui.aura.HeroStylePicker()   // FORK: how the scores are drawn (FC-013)
+
                 EditableVisibilityRows(
                     shown = shown,
                     hidden = hidden,
@@ -6001,7 +6069,7 @@ private fun MetricGrid(
         KeyMetric.CHARGE to run {
             val v = d?.recovery ?: lastScoredCharge?.value
             KeyTileData(
-                label = uiString(R.string.l10n_today_screen_recovery_ea924f72),
+                label = uiString(R.string.today_metric_charge), // FORK: the name the ring uses (FC-013).
                 value = d?.recovery?.let { "${it.roundToInt()}" }
                     ?: recoveryCalibration?.let { "$it/${Baselines.minNightsSeed}" }
                     ?: lastScoredCharge?.let { "${it.value.roundToInt()}" } ?: NO_DATA,
@@ -6012,7 +6080,7 @@ private fun MetricGrid(
             )
         },
         KeyMetric.EFFORT to KeyTileData(
-            label = uiString(R.string.l10n_today_screen_strain_79fe380e),
+            label = uiString(R.string.today_metric_effort), // FORK: the name the ring uses (FC-013).
             // #1001: the resolved Effort, falling back to the stored column only when the caller passes
             // none (previews/tests). Reading `d.strain` here is what left this tile behind the hero ring.
             value = (effortForDay ?: d?.strain)?.let { UnitFormatter.effortDisplay(it, effortScale) } ?: NO_DATA,
@@ -6053,6 +6121,7 @@ private fun MetricGrid(
                 tint = Palette.metricCyan,
                 frac = v?.let { (it / 120.0).coerceIn(0.0, 1.0) },
                 spark = w.hrv,
+                caption = com.noop.ui.aura.carriedFrom(d, carriedDay) { it.avgHrv }, // FORK: FC-013.
             )
         },
         KeyMetric.RESTING_HR to run {
@@ -6064,6 +6133,7 @@ private fun MetricGrid(
                 tint = Palette.metricRose,
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
                 spark = w.rhr,
+                caption = com.noop.ui.aura.carriedFrom(d, carriedDay) { it.restingHr },
             )
         },
         KeyMetric.BLOOD_OXYGEN to run {
@@ -6078,14 +6148,15 @@ private fun MetricGrid(
             val onCandidate = spo2UsingCandidate(calibrated, candidateToday)
             val v = calibrated ?: candidateToday
             KeyTileData(
-                label = uiString(R.string.l10n_today_screen_blood_oxygen_a8ad9ff5),
+                label = uiString(R.string.timeline_metric_spo2), // FORK: the longer name was cut off (FC-013).
                 value = v?.let { String.format(Locale.getDefault(), "%.0f", it) } ?: NO_DATA,
                 unit = if (v != null) "%" else "",
                 tint = Palette.metricCyan,
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
                 // Say WHOSE number this is. The Apple tile has carried this caption all along; Android
                 // showed an unlabelled figure, which is the harder of the two to argue with.
-                caption = if (onCandidate) uiString(R.string.spo2_strap_estimate_caption) else null,
+                caption = if (onCandidate) uiString(R.string.spo2_strap_estimate_caption)
+                else com.noop.ui.aura.carriedFrom(d, carriedDay, spo2CarryDay) { it.spo2Pct },
                 spark = spo2SparkSeries(w.spo2, w.spo2Candidate),
             )
         },
@@ -6098,6 +6169,7 @@ private fun MetricGrid(
                 tint = Palette.accent,
                 frac = v?.let { (it / 24.0).coerceIn(0.0, 1.0) },
                 spark = w.resp,
+                caption = com.noop.ui.aura.carriedFrom(d, carriedDay, respCarryDay) { it.respRateBpm },
             )
         },
         KeyMetric.STEPS to run {
@@ -6202,8 +6274,9 @@ private fun MetricGrid(
             // Detailed rows equalise heights (IntrinsicSize.Max + fillMaxHeight, the #399 idiom): a
             // graph-less tile (Steps/Weight/Calories) sharing a row with graphed neighbours must not
             // shrink its card. Compact rows keep the plain layout, byte-identical to before.
+            val level = detailed || rowTiles.any { it.second.caption != null } // FORK: a dated tile lengthens its row (FC-013).
             Row(
-                modifier = if (detailed) Modifier.height(IntrinsicSize.Max) else Modifier,
+                modifier = if (level) Modifier.height(IntrinsicSize.Max) else Modifier,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 rowTiles.forEach { (metric, tile) ->
@@ -6213,7 +6286,7 @@ private fun MetricGrid(
                         detailed = detailed,
                         windowDays = windowDays,
                         onClick = tapFor(metric),
-                        modifier = Modifier.weight(1f).then(if (detailed) Modifier.fillMaxHeight() else Modifier),
+                        modifier = Modifier.weight(1f).then(if (level) Modifier.fillMaxHeight() else Modifier),
                     )
                 }
                 repeat(3 - rowTiles.size) { Spacer(Modifier.weight(1f)) }
@@ -6453,6 +6526,7 @@ private fun HrWindowPills(selection: HrWindow, onSelect: (HrWindow) -> Unit) {
         selection = selection,
         label = { uiString(it.labelRes) },
         onSelect = onSelect,
+        adaptsToAvailableWidth = true, // FORK: "1h" wrapped at 360 dp (FC-013).
     )
 }
 
@@ -6512,6 +6586,7 @@ private fun HeartRateTrendCard(
     // trend keeps the evening's curve, window start at the logical day's own midnight, "since midnight"
     // subtitle, "Today" label, rather than blanking to an empty new-calendar-day axis (#144).
     var buckets by remember { mutableStateOf<List<HrBucket>>(emptyList()) }
+    var fromOnset by remember { mutableStateOf(false) } // FORK: FC-013.
     // The night's sleep session overlapping the HR window + the day's workouts, the Overview-HR
     // marker layers (sleep band, Charge at wake, sport glyphs at HR peaks). Loaded off the main
     // thread alongside the buckets; each marker self-hides when its data is absent. (PR #285)
@@ -6556,6 +6631,7 @@ private fun HeartRateTrendCard(
         }.getOrDefault(emptyList()) else emptyList()
         val start = markerRows.firstOrNull { it.day == selectedDay.toString() }?.value?.toLong()
             ?: calendarStart
+        fromOnset = markerRows.any { it.day == selectedDay.toString() }
         val end = markerRows.firstOrNull { it.day == selectedDay.plusDays(1).toString() }?.value?.toLong()
             ?.minus(1L) ?: calendarEnd
         // #908: the Today HR curve reads the active strap ∪ canonical "my-whoop" union, NOT a hardcoded
@@ -6700,7 +6776,7 @@ private fun HeartRateTrendCard(
                     // the span half tells the truth about what's on screen.
                     val subtitle = when {
                         selectedDay != today -> uiString(R.string.today_hr_average_selected_day)
-                        hrWindow == HrWindow.TODAY -> uiString(R.string.today_hr_average_since_midnight)
+                        hrWindow == HrWindow.TODAY -> com.noop.ui.aura.hrSinceText(fromOnset, uiString(R.string.today_hr_average_since_midnight))
                         else -> uiString(R.string.today_hr_average_last_window, uiString(hrWindow.labelRes))
                     }
                     Text(
@@ -7325,22 +7401,19 @@ private fun TodayWorkoutsSection(workouts: List<WorkoutRow>, onSelect: (WorkoutR
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         feed.forEach { workout ->
             val interaction = remember(workout.startTs, workout.source) { MutableInteractionSource() }
-            StatTile(
+            // FORK: the row the Fitness tab uses (FC-013).
+            com.noop.ui.aura.AuraSessionRow(
+                workout,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .liquidPress(interaction)
+                    .clip(RoundedCornerShape(Metrics.cardRadius))
                     .clickable(
                         interactionSource = interaction,
                         indication = null,
                         onClickLabel = uiString(R.string.today_action_show_workout),
                         onClick = { onSelect(workout) },
                     ),
-                label = WorkoutEditing.displaySport(workout.sport),
-                value = localizedMetricValue(workoutDuration(workout)),
-                caption = workoutCaption(workout),
-                accent = workout.strain?.let { Palette.effortTint(it / StrainScorer.maxStrain) } ?: Palette.textPrimary,
-                delta = workout.energyKcal?.let { "${it.roundToInt()} kcal" },
-                deltaColor = Palette.metricAmber,
+                onClick = null,
             )
         }
     }
@@ -8023,14 +8096,7 @@ private fun batteryPillTone(pct: Int): StrandTone = when {
 }
 
 private fun workoutDuration(row: WorkoutRow): String {
-    val seconds = row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0L).toDouble()
-    if (seconds <= 0.0) return NO_DATA
-    val totalMinutes = (seconds / 60.0).roundToInt()
-    return if (totalMinutes >= 60) {
-        "${totalMinutes / 60}h ${totalMinutes % 60}m"
-    } else {
-        "${totalMinutes}m"
-    }
+    return com.noop.ui.aura.TrainingLog.lengthText(row) ?: NO_DATA // FORK: FC-013, one length rule.
 }
 
 /** "d MMM · HH:mm–HH:mm" (#157); start-only when the end isn't after the start (zero/unknown span). */

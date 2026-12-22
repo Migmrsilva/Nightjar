@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The fitness backup screen (feature-backup, D-057). -->
+    <string name="backup_title">Fitness backup</string>
+    <string name="backup_intro">Your food log, workouts, body tracking, progress photos and fitness settings are kept only on this phone. Save them to one file and keep it somewhere safe, such as Google Drive, so a lost or reset phone does not lose them.</string>
+    <string name="backup_save_title">Back up</string>
+    <string name="backup_last_saved">Last backup: %1$s</string>
+    <string name="backup_never_saved">No backup saved yet.</string>
+    <string name="backup_save">Back up now</string>
+    <string name="backup_restore_title">Restore</string>
+    <string name="backup_restore_text">Replaces everything in Train and Meals on this phone with what a backup holds.</string>
+    <string name="backup_restore">Restore from a backup</string>
+    <string name="backup_working">Working…</string>
+    <string name="backup_strap_note">Recovery, sleep, strain, journal and mood are kept by NOOP and saved in NOOP\'s own backup, not in this file.</string>
+    <string name="backup_strap_open">Open NOOP\'s backup</string>
+    <string name="backup_privacy">The file is not encrypted, so keep it somewhere private. It never holds your Claude API key.</string>
+
+    <string name="backup_saved">Backup saved: %1$s.</string>
+    <string name="backup_failed_damaged">Not saved: the fitness data failed its integrity check, so a backup of it would not restore.</string>
+    <string name="backup_failed_write">Not saved: the file could not be written. Try another place.</string>
+    <string name="backup_failed_check">The file was written but did not read back the same. Save it again, somewhere else if this repeats.</string>
+
+    <string name="backup_rejected_not_backup">That file is not a fitness backup from this app.</string>
+    <string name="backup_rejected_newer">That backup comes from a newer version of the app. Update the app first.</string>
+    <string name="backup_rejected_damaged">That backup is damaged and cannot be restored.</string>
+    <string name="backup_rejected_too_large">That file is too large to be a fitness backup.</string>
+    <string name="backup_rejected_unreadable">That file could not be read.</string>
+    <string name="backup_restore_failed">The backup could not be opened, so nothing on this phone was changed.</string>
+    <string name="backup_restored">Backup restored. Restarting NOOP…</string>
+
+    <string name="backup_confirm_title">Restore this backup?</string>
+    <string name="backup_confirm_made">Backup made %1$s.</string>
+    <string name="backup_confirm_in_backup">In the backup: %1$s.</string>
+    <string name="backup_confirm_on_phone">On this phone now: %1$s.</string>
+    <string name="backup_confirm_warning">Everything in Train and Meals on this phone is replaced, progress photos included. Anything logged after the backup was made is lost; back up first to keep a copy. NOOP restarts to finish.</string>
+    <string name="backup_confirm">Restore</string>
+
+    <!-- Counts, joined as "12 food entries, last on 7 Dec 2026; 3 workouts, last on 6 Dec 2026; 2 progress photos". -->
+    <string name="backup_counts">%1$s; %2$s; %3$s</string>
+    <string name="backup_food_none">no food entries</string>
+    <plurals name="backup_food">
+        <item quantity="one">%1$d food entry, last on %2$s</item>
+        <item quantity="other">%1$d food entries, last on %2$s</item>
+    </plurals>
+    <string name="backup_workouts_none">no workouts</string>
+    <plurals name="backup_workouts">
+        <item quantity="one">%1$d workout, last on %2$s</item>
+        <item quantity="other">%1$d workouts, last on %2$s</item>
+    </plurals>
+    <plurals name="backup_photos">
+        <item quantity="one">%1$d progress photo</item>
+        <item quantity="other">%1$d progress photos</item>
+    </plurals>
+</resources>

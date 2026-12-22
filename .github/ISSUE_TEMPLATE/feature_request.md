@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea or improvement for NOOP
+about: Suggest an idea for this version
 labels: enhancement
 ---
 

@@ -22,3 +22,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "NOOP"
 include(":app")
+
+// FORK: fitness modules live under android/fitness/ (docs/FORK_CHANGES.md, FC-001).
+listOf("core-daylog", "core-ui", "bridge-noop", "feature-gym", "feature-food", "feature-insights", "core-ai", "feature-backup").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("fitness/$it")
+}

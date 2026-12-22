@@ -121,13 +121,13 @@ private fun CoachModelCard(vm: CoachViewModel) {
                     style = NoopType.subhead, color = Palette.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                RefreshModelsButton(
+                if (provider != com.noop.ai.AiProvider.GEMMA) RefreshModelsButton( // FORK: one model, in the helper (FC-015).
                     refreshing = refreshingModels,
                     enabled = vm.hasKey(context),
                     onClick = { vm.refreshModels(context) },
                 )
             }
-            ModelDropdown(
+            if (provider != com.noop.ai.AiProvider.GEMMA) ModelDropdown(
                 models = availableModels,
                 selected = model,
                 onSelect = { vm.selectModel(context, it) },
@@ -149,12 +149,15 @@ private fun CoachModelCard(vm: CoachViewModel) {
 private fun CoachConsentCard(vm: CoachViewModel) {
     val context = LocalContext.current
     val consent by vm.consent.collectAsStateWithLifecycle()
+    val provider by vm.provider.collectAsStateWithLifecycle()
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(uiString(R.string.l10n_coach_screen_let_the_coach_use_my_data_405d1188), style = NoopType.subhead, color = Palette.textPrimary)
                 Text(
-                    if (consent) uiString(R.string.coach_consent_on)
+                    if (provider == com.noop.ai.AiProvider.GEMMA) { // FORK: read here, sent nowhere (FC-015).
+                        stringResource(if (consent) fitness.ai.R.string.ai_coach_consent_on else fitness.ai.R.string.ai_coach_consent_off)
+                    } else if (consent) uiString(R.string.coach_consent_on)
                     else uiString(R.string.coach_consent_off),
                     style = NoopType.footnote, color = Palette.textTertiary,
                 )

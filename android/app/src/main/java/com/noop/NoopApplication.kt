@@ -59,6 +59,12 @@ class NoopApplication : Application() {
         // case it exists for is a strap that stopped talking. Scheduled here rather than beside a widget
         // so it does not inherit that widget's lifecycle. KEEP, so this is a no-op once scheduled.
         com.noop.notif.StaleBatteryWorker.ensureScheduled(this)
+        // FORK: the fitness morning insights note, at most one a day (docs/FORK_CHANGES.md, FC-006).
+        com.noop.fork.FitnessInsightsWorker.ensureScheduled(this)
+        // FORK: the Sleep, Steps and Vitals widgets follow the day rows (docs/FORK_CHANGES.md, FC-013).
+        com.noop.widget.AuraWidgets.start(this)
+        // FORK: fitness age and body age over six months, with training (docs/FORK_CHANGES.md, FC-014).
+        com.noop.fork.LongAges.install(this)
     }
 
     /** Process-wide Room-backed store. One instance shared by the UI and the background service. */
@@ -191,6 +197,9 @@ class NoopApplication : Application() {
             initialActiveDeviceId = activeDeviceId,
         )
     }
+
+    // FORK: strap metrics for the fitness modules, which read strap data only through this (docs/FORK_CHANGES.md, FC-003).
+    val recoverySource: fitness.daylog.RecoverySource by lazy { com.noop.fork.NoopRecoveryReader.create(this) }
 
     /** The WHOOP family last seen advertising, persisted by [WhoopBleClient.persistSelectedModel] under
      *  "noop.selectedWhoopModel" in the shared noop_prefs store. Defaults to [WhoopModel.WHOOP4] when

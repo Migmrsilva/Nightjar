@@ -61,9 +61,10 @@ import java.util.Date
 class StressGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
-        val dark = WidgetTheme.isDark(context)
-        provideContent { StressWidgetContent(snap, dark) }
+        provideContent { // FORK: read while drawing (FC-013).
+            val (snap, dark) = liveSnapshot(context)
+            StressWidgetContent(snap, dark)
+        }
     }
 
     /** Same defence as its siblings: swap Glance's built-in error layout for ours. The widget heals on
@@ -81,25 +82,22 @@ class StressGlanceWidget : GlanceAppWidget() {
     }
 }
 
-// Local widget colours, mirroring the siblings rather than reading Palette: Glance composes outside the
-// app theme, so every widget in this package carries its own copy on purpose.
-private fun stressSurfaceColor(dark: Boolean) = if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA)
+// Glance composes outside the app theme, so colours come from WidgetColors rather than from Palette.
+private fun stressSurfaceColor(dark: Boolean) = WidgetColors.surface(dark)
 
 private fun stressSurface(dark: Boolean) = ColorProvider(stressSurfaceColor(dark))
-private fun stressTextPrimary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-private fun stressTextSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+private fun stressTextPrimary(dark: Boolean) = ColorProvider(WidgetColors.text(dark))
+private fun stressTextSecondary(dark: Boolean) = ColorProvider(WidgetColors.soft(dark))
 
 /**
  * The screen's three-stop ramp, as raw colours the renderer can paint with.
  *
- * These are the same blue / green / amber the Stress screen samples across 0-3, kept as local literals
- * for the reason every colour in this package is one: Glance composes outside the app theme, so the
- * widget cannot read `Palette`. A widget drawing a different ramp from the screen it mirrors would
- * make the same hour look like two different readings.
+ * FORK: the app's own stress ramp (Palette.stress in the default style), taken from the shared token sets, so an
+ * hour has one colour on the widget and on the screen (docs/FORK_CHANGES.md, FC-013).
  */
-private fun stressCalm(dark: Boolean) = if (dark) Color(0xFF4C8DFF) else Color(0xFF2D6FE0)
-private fun stressSteady(dark: Boolean) = if (dark) Color(0xFF3ECF8E) else Color(0xFF1FA971)
-private fun stressTense(dark: Boolean) = if (dark) Color(0xFFE0A62F) else Color(0xFFC8861E)
+private fun stressCalm(dark: Boolean) = WidgetColors.tokens(dark).stressDeep
+private fun stressSteady(dark: Boolean) = WidgetColors.tokens(dark).stressColor
+private fun stressTense(dark: Boolean) = WidgetColors.tokens(dark).stressBright
 
 /** Card padding, both sides. The chart and the axis under it must subtract the SAME figure or the
  *  labels drift out of line with the curve they annotate. */
@@ -127,7 +125,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(stressSurface(dark))
-            .cornerRadius(16.dp)
+            .cornerRadius(24.dp)
             .padding(14.dp)
             .clickable(actionStartActivity<MainActivity>()),
     ) {

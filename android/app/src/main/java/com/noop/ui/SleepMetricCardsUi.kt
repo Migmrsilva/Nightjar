@@ -170,6 +170,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
  */
 @Composable
 internal fun SleepDebtLedgerHostCard(m: SleepModel) {
+    m.debtReading?.let { com.noop.ui.aura.DebtReadingCard(it); return } // FORK: FC-013.
     val ledger = m.sleepDebtLedger
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader("Sleep-debt ledger", overline = "Last 14 nights", trailing = "tonight's target")
@@ -225,7 +226,7 @@ internal fun SleepDebtLedgerHostCard(m: SleepModel) {
  * for a surplus, down (rose) for a deficit — scaled to the largest |delta|.
  */
 @Composable
-private fun DebtDeltaBars(ledger: SleepDebtLedger) {
+internal fun DebtDeltaBars(ledger: SleepDebtLedger) {
     val deltas = ledger.nights.map { it.deltaMin }
     val scale = max(deltas.maxOfOrNull { abs(it) } ?: 1.0, 1.0)
     val accentColor = Palette.accent
@@ -686,7 +687,7 @@ internal fun SleepChartCard(
 
 /** A footer strip of label/value pairs, evenly distributed. */
 @Composable
-private fun SleepChartFooter(items: List<Pair<String, String>>) {
+internal fun SleepChartFooter(items: List<Pair<String, String>>) {
     Row(modifier = Modifier.fillMaxWidth()) {
         items.forEach { (label, value) ->
             Column(modifier = Modifier.weight(1f)) {
@@ -996,13 +997,15 @@ internal fun SleepConsistencyCard(
     val typicalWake = timings.map { it.wakeHour }.average().toFloat()
     // #sleep-consistency-parity: the headline is the shared onset-spread score (iOS-canonical), not the
     // old "share of nights within 45 min of typical" count. The bed/wake scatter + SD labels below are
-    // unchanged (they visualise the same onsets). Falls back to 0 only when the score is unavailable.
-    val consistencyPct = consistencyScore?.toFloat()?.coerceIn(0f, 100f) ?: 0f
-    val typicalBedLabel = run {
-        val h = ((typicalBed + 24f) % 24f).toInt()
-        String.format(Locale.US, "%02d:00", h)
+    // unchanged (they visualise the same onsets).
+    // FORK: a missing score is a dash, not 0 %, and the typical times keep their minutes (FC-013).
+    val consistencyPct = consistencyScore?.toFloat()?.coerceIn(0f, 100f)
+    fun clockLabel(hour: Float): String {
+        val minutes = Math.floorMod((hour * 60f).roundToInt(), 24 * 60)
+        return String.format(Locale.US, "%02d:%02d", minutes / 60, minutes % 60)
     }
-    val typicalWakeLabel = String.format(Locale.US, "%02d:00", typicalWake.toInt().coerceIn(0, 23))
+    val typicalBedLabel = clockLabel(typicalBed)
+    val typicalWakeLabel = clockLabel(typicalWake)
 
     // Y from −4h (20:00) to 18h (18:00 next day) — matches the 6 PM sensor-read window cap.
     val yMin = -4f; val yMax = 18f; val yRange = yMax - yMin
@@ -1021,7 +1024,7 @@ internal fun SleepConsistencyCard(
                     Text(uiString(R.string.l10n_sleep_screen_bedtime_wake_time_b2a22c32), style = NoopType.headline, color = Palette.textPrimary)
                     Text(uiString(R.string.l10n_sleep_screen_sleep_window_over_recent_nights_cc5fd9b8), style = NoopType.footnote, color = Palette.textSecondary)
                 }
-                Text(uiString(R.string.l10n_sleep_screen_consistencypct_roundtoint_b23a9d40, consistencyPct.roundToInt()), style = NoopType.chartValue, color = Palette.restColor)
+                Text(consistencyPct?.let { uiString(R.string.l10n_sleep_screen_consistencypct_roundtoint_b23a9d40, it.roundToInt()) } ?: "–", style = NoopType.chartValue, color = Palette.restColor)
             }
 
             // Canvas chart — clipped so bars never bleed outside the 160dp box. The nightly
@@ -1116,7 +1119,7 @@ internal fun SleepConsistencyCard(
             SleepHairline()
             Row(modifier = Modifier.fillMaxWidth()) {
                 listOf(
-                    "Score" to "${consistencyPct.roundToInt()}%",
+                    "Score" to (consistencyPct?.let { "${it.roundToInt()}%" } ?: "–"),
                     "Typical" to "${((bedSdH + wakeSdH) / 2f * 60f).roundToInt()} min SD",
                     "Nights" to "${timings.size}",
                 ).forEach { (lbl, v) ->

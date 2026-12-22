@@ -131,6 +131,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     fun estimatedTokens(draft: String): Int? {
         val app = getApplication<Application>()
         if (!isConfigured(app.applicationContext)) return null
+        if (_provider.value == AiProvider.GEMMA) return null // FORK: nothing to pay for, so nothing to estimate (FC-015).
         val systemPrompt = AiCoach.resolveSystemPrompt(app.applicationContext)
         val systemPromptTokens = systemPrompt.length / 4
         val contextTokens = if (consent.value) 750 else 50
@@ -166,8 +167,11 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
 
     // MARK: - Editable system prompt
 
+    // FORK: the instructions the chosen provider starts from, as Gemma gets shorter ones (FC-015).
+    private fun defaultPrompt() = if (_provider.value == AiProvider.GEMMA) com.noop.fork.GemmaCoach.SYSTEM else AiCoach.DEFAULT_SYSTEM_PROMPT
+
     private val _systemPrompt = MutableStateFlow(
-        AiCoach.resolveSystemPrompt(app.applicationContext)
+        NoopPrefs.coachSystemPrompt(app.applicationContext).trim().ifEmpty { defaultPrompt() }
     )
     /**
      * The Coach's system prompt as currently shown in the editor: the user's stored override, or the
@@ -186,13 +190,13 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     fun setSystemPrompt(ctx: Context, prompt: String) {
         NoopPrefs.setCoachSystemPrompt(ctx, prompt)
         _systemPrompt.value = prompt
-        _hasCustomPrompt.value = prompt.isNotBlank() && prompt.trim() != AiCoach.DEFAULT_SYSTEM_PROMPT
+        _hasCustomPrompt.value = prompt.isNotBlank() && prompt.trim() != defaultPrompt()
     }
 
     /** Restore the built-in default prompt by clearing any override. */
     fun resetSystemPrompt(ctx: Context) {
         NoopPrefs.setCoachSystemPrompt(ctx, "")
-        _systemPrompt.value = AiCoach.DEFAULT_SYSTEM_PROMPT
+        _systemPrompt.value = defaultPrompt()
         _hasCustomPrompt.value = false
     }
 
@@ -210,8 +214,19 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
      * True once the coach can actually send: a stored key for the cloud providers, or, for the
      * Custom (local) provider, a committed base URL (a key is optional there). Gates setup vs. chat.
      */
-    fun isConfigured(ctx: Context): Boolean =
-        if (_provider.value == AiProvider.CUSTOM) _customConnected.value else hasKey(ctx)
+    fun isConfigured(ctx: Context): Boolean = when (_provider.value) {
+        AiProvider.CUSTOM -> _customConnected.value
+        AiProvider.GEMMA -> AiKeyStore.readOnDeviceConnected(ctx) // FORK: FC-015.
+        else -> hasKey(ctx)
+    }
+
+    /** FORK: use Gemma on this phone; there is no key or address to give (FC-015). */
+    fun connectOnDevice(ctx: Context) {
+        AiKeyStore.saveOnDeviceConnected(ctx.applicationContext, true)
+        _error.value = null
+        _keyRejected.value = false
+        _keyVersion.value += 1
+    }
 
     // MARK: - Selection mutators
 
@@ -228,6 +243,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         _keyRejected.value = false
         _provider.value = p
         AiKeyStore.saveProvider(ctx, p)
+        _consent.value = AiKeyStore.readConsent(ctx) // FORK: Gemma's consent is its own (FC-015).
+        if (!_hasCustomPrompt.value) _systemPrompt.value = defaultPrompt()
         val resolved = AiKeyStore.readModel(ctx, p)
         _model.value = resolved
         AiKeyStore.saveModel(ctx, p, resolved)
@@ -333,7 +350,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshModelsIfStale(ctx: Context) {
         val appCtx = ctx.applicationContext
         val p = _provider.value
-        if (p == AiProvider.CUSTOM || !hasKey(appCtx)) return
+        if (p == AiProvider.CUSTOM || p == AiProvider.GEMMA || !hasKey(appCtx)) return
         val last = NoopPrefs.coachModelsRefreshedAt(appCtx, p.name)
         if (!isCatalogueStale(last, System.currentTimeMillis())) return
         refreshModels(appCtx, silent = true)
@@ -408,6 +425,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         AiKeyStore.clear(ctx)
         _customConnected.value = false
         AiKeyStore.saveCustomConnected(ctx, false)
+        AiKeyStore.saveOnDeviceConnected(ctx, false)
         _messages.value = emptyList()
         conversationDay = null
         _error.value = null
@@ -697,7 +715,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 conversationDay = LocalDate.now().toEpochDay()
                 persistMessages()
             } else {
-                _briefStatus.value = "Couldn't generate a brief right now — check your key and data access."
+                _briefStatus.value = if (_provider.value == AiProvider.GEMMA) appCtx.getString(fitness.ai.R.string.ai_coach_brief_failed)
+                    else "Couldn't generate a brief right now — check your key and data access."
             }
             _briefGenerating.value = false
         }

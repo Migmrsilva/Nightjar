@@ -788,25 +788,11 @@ private fun VitalitySection(vm: AppViewModel, days: List<DailyMetric>, profile: 
             vm.repo.latestMetricComputedUnion(vm.activeStrapId, "body_age")?.value
         }.getOrNull()
     }
-    val contributions = remember(days, profile.age) {
-        val last7 = days.takeLast(7)
-        val nights = last7.mapNotNull { it.totalSleepMin }.map { it / 60.0 }.filter { it > 0 }
-        val hrvs = last7.mapNotNull { it.avgHrv }
-        val rhrs = last7.mapNotNull { it.restingHr }.map { it.toDouble() }
-        val steps = last7.mapNotNull { it.steps }.map { it.toDouble() }
-        fun mean(a: List<Double>): Double? = if (a.isEmpty()) null else a.average()
-        // Match the STORED headline's aggregation (IntelligenceEngine.medianOfDoubles): median resting HR +
-        // HRV (robust to one outlier night), mean sleep + steps — so this "what's driving it" breakdown
-        // reconciles with the Vitality / Body Age number it explains rather than drifting on the mean (review).
-        fun median(a: List<Double>): Double? {
-            if (a.isEmpty()) return null
-            val s = a.sorted(); val n = s.size
-            return if (n % 2 == 1) s[n / 2] else (s[n / 2 - 1] + s[n / 2]) / 2.0
-        }
-        VitalityEngine.contributions(VitalityEngine.Inputs(
-            chronoAge = profile.age.toDouble(), restingHR = median(rhrs), sleepHours = mean(nights),
-            sleepConsistency = VitalityEngine.sleepConsistency(nights),
-            rmssd = median(hrvs), rmssdNorm = VitalityEngine.rmssdNorm(profile.age.toDouble()), steps = mean(steps)))
+    // FORK: the inputs behind the stored headline come from one place, shared with the Body age page (FC-013, FC-014).
+    val reading = com.noop.ui.aura.rememberAgeReading(vm)
+    val contributions = remember(reading, days, profile.age) {
+        reading?.let { com.noop.fork.LongAges.contributions(it.long) }
+            ?: VitalityEngine.contributions(com.noop.ui.aura.BodyAgeLogic.inputs(days, profile.age))
     }
     val v = vitality; val ba = bodyAge
     if (v != null && ba != null) {
@@ -862,10 +848,10 @@ private fun VitalityHero(
                 }
             }
             if (best != null && best.lnHazard < 0) {
-                Text(uiString(R.string.l10n_health_screen_helping_most_best_label_edee8773, best.label), style = NoopType.footnote, color = Palette.statusPositive)
+                Text(uiString(R.string.l10n_health_screen_helping_most_best_label_edee8773, com.noop.ui.aura.ageFactorLabel(best.key, best.label)), style = NoopType.footnote, color = Palette.statusPositive)
             }
             if (worst != null && worst.lnHazard > 0) {
-                Text(uiString(R.string.l10n_health_screen_holding_you_back_worst_label_863a1809, worst.label), style = NoopType.footnote, color = Palette.statusWarning)
+                Text(uiString(R.string.l10n_health_screen_holding_you_back_worst_label_863a1809, com.noop.ui.aura.ageFactorLabel(worst.key, worst.label)), style = NoopType.footnote, color = Palette.statusWarning)
             }
             Text(
                 uiString(R.string.l10n_health_screen_a_wellness_estimate_from_your_habits_d00f36de),
@@ -971,7 +957,8 @@ private fun FitnessAgeHero(
     val shown = fitnessAge.roundToInt()
     val boundSymbol = fitnessAgeBoundSymbol(fitnessAge)
     // Delta vs the user's actual age: younger when the fitness age is below it. abs() drives the words.
-    val deltaYears = (chronoAge - fitnessAge).roundToInt()
+    // FORK: from the age as shown, so "36" at 40 is always "4 years younger" (FC-014).
+    val deltaYears = chronoAge - shown
     val younger = fitnessAge < chronoAge
     // A bounded reading can only be stated as a direction, never as a distance (#2173). The true age
     // is somewhere at or beyond the bound, so "N years younger" would be a floor presented as a
@@ -1977,7 +1964,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
             isStepsDetail -> uiString(R.string.steps_history)
             key == "fitness_age" && loadedPoints == 0 -> "What your Fitness Age still needs."
             loadedPoints == 1 -> "Your latest reading — trend to follow."
-            else -> "Historical trend from cached daily metrics."
+            else -> null // FORK: the chart says so itself (FC-013).
         },
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards needs the full-viewport container too — the band container's status-bar
@@ -2038,7 +2025,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                             color = detail.color,
                         )
                         Text(
-                            text = uiString(R.string.l10n_health_screen_as_of_one_first_2b409612, one.first),
+                            text = vitalReadingDateLabel(one.first) /* FORK: FC-013 */,
                             style = NoopType.footnote,
                             color = Palette.textTertiary,
                         )
@@ -2119,7 +2106,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
                             color = detail.color,
                         )
                         Text(
-                            text = uiString(if (isStepsDetail) R.string.steps_as_of else R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),
+                            // FORK: a date the reader would write, not 2026-12-22 (FC-013).
+                            text = if (isStepsDetail) uiString(R.string.steps_as_of, latestLabel) else vitalReadingDateLabel(latest.first),
                             style = NoopType.footnote,
                             color = Palette.textTertiary,
                         )
@@ -2290,90 +2278,11 @@ fun VitalDetailScreen(vm: AppViewModel, key: String) {
             }
         }
 
-        // Per-reading breakdown so the provenance behind the trend is visible — whether each reading came
-        // from the WHOOP strap, a Health Connect / Apple Health import, or the on-device pipeline — not
-        // just the "N readings" count. Rows derive from the SAME [filteredReadings] the header counts,
-        // newest first, and reuse [provenanceDisplayLabel] for the source words (task #8).
-        val strapId = vm.activeStrapId
-        val readingRows = remember(filteredReadings, detail, strapId) {
-            vitalReadingRows(filteredReadings, detail.unit, strapId, detail.format)
-        }
-        VitalReadingsTable(rows = readingRows)
-    }
-}
-
-/** The readings table below a vital's chart: one row per windowed reading (newest first), each showing
- *  its day, formatted value, and source (tinted by [provenanceLabelTint], so the same source reads the
- *  same colour as the Today rings). Empty [rows] render nothing. */
-@Composable
-private fun VitalReadingsTable(rows: List<VitalReadingRow>) {
-    if (rows.isEmpty()) return
-    NoopCard {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Overline(uiString(R.string.steps_readings))
-            // Slim column header naming the three columns — SAME weights as the data rows below so each
-            // label sits over its column. Swift twin (MetricExplorerView.readingsTable) mirrors this.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    uiString(R.string.l10n_health_screen_date_eb9a4bc1),
-                    style = NoopType.footnote,
-                    color = Palette.textSecondary,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    uiString(R.string.l10n_health_screen_value_8dce170d),
-                    style = NoopType.footnote,
-                    color = Palette.textSecondary,
-                )
-                Text(
-                    uiString(R.string.l10n_health_screen_source_6da13add),
-                    style = NoopType.footnote,
-                    color = Palette.textSecondary,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            rows.forEachIndexed { index, row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        row.time,
-                        style = NoopType.subhead,
-                        color = Palette.textSecondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        row.value,
-                        style = NoopType.bodyNumber,
-                        color = Palette.textPrimary,
-                    )
-                    val sourceLabel = when (val source = row.source) {
-                        is DisplayText.Resource -> uiString(source.id, *source.args.toTypedArray())
-                        is DisplayText.Dynamic -> source.value
-                    }
-                    Text(
-                        sourceLabel,
-                        style = NoopType.footnote,
-                        color = provenanceLabelTint(row.source),
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (index < rows.size - 1) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(Metrics.divider)
-                            .background(Palette.hairline),
-                    )
-                }
-            }
-        }
+        // FORK: the last week, the weeks and a folded list in place of a row per reading (docs/FORK_CHANGES.md, FC-013).
+        com.noop.ui.aura.AuraReadings(
+            history = detail.readings, shown = filteredReadings, color = detail.color, strapId = vm.activeStrapId,
+            text = { "${detail.format(it)} ${detail.unit}".trim() },
+        )
     }
 }
 
@@ -2610,28 +2519,12 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         // estimate); this brings Android to parity. Real strap steps live in DailyMetric.steps; imported
         // steps in AppleDaily; the estimate in the "steps_est" series — three disjoint stores, so the
         // per-day `?:` chain never double-counts.
-        val real = vm.repo.resolvedSeries("steps", "my-whoop", "0000-00-00", "9999-99-99",
-            strapDeviceId = vm.activeStrapId)
-            .points.asSequence()
-            .filter { it.value.isFinite() && it.value >= 0.0 }
-            .associateBy({ it.day }, { VitalReading(it.day, it.value, it.source) })
-        val imported = LinkedHashMap<String, VitalReading>()
-        for (r in vm.repo.appleDaily("apple-health", "0000-01-01", "9999-12-31") +
-            vm.repo.appleDaily("health-connect", "0000-01-01", "9999-12-31")) {
-            val s = r.steps
-            if (s != null && s >= 0) imported.putIfAbsent(r.day, VitalReading(r.day, s.toDouble(), r.deviceId))
-        }
-        val est = vm.repo.resolvedSeries("steps_est", "my-whoop", "0000-00-00", "9999-99-99",
-            strapDeviceId = vm.activeStrapId)
-            .points.asSequence()
-            .filter { it.value.isFinite() && it.value >= 0.0 }
-            .associateBy({ it.day }, { VitalReading(it.day, it.value, it.source) })
         VitalDetailModel(
             key = key,
             title = uiString(R.string.l10n_health_screen_steps_cdde4f20),
             unit = uiString(R.string.steps_unit),
             color = Palette.metricCyan,
-            readings = mergeStepsReadings(real, imported, est),
+            readings = stepsReadings(vm.repo, vm.activeStrapId).readings, // FORK: shared with the Steps widget (FC-013).
             format = { java.text.NumberFormat.getIntegerInstance().format(it.roundToInt()) },
         )
     }

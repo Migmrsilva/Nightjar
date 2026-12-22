@@ -108,17 +108,13 @@ internal fun SettingsCard(
     blurb: String,
     content: @Composable () -> Unit,
 ) {
+    if (!com.noop.ui.aura.SettingsSearch.shows(title, blurb)) return // FORK: steps aside while searching (FC-013).
     NoopCard(padding = 20.dp, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Overline("Settings")
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-                    Text(title, style = NoopType.title2, color = Palette.textPrimary)
-                }
+            // FORK: an icon tile and the title; the "Settings" overline repeated the page's own title (FC-013).
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+                com.noop.ui.aura.AuraIconTile(icon, com.noop.ui.aura.AuraColors.tileNeutral, size = 38.dp, iconTint = Palette.accent)
+                Text(title, style = NoopType.title2, color = Palette.textPrimary)
             }
             Text(blurb, style = NoopType.subhead, color = Palette.textSecondary)
             content()

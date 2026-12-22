@@ -219,11 +219,12 @@ internal fun buildSleepModel(
             val series = days.mapNotNull { imported.consistency[it.day] }
             Metric(series.lastOrNull(), null, mean(series), series)
         } else {
-            consistencySeries(sessions)
+            consistencySeries(mainNightStarts(sessions)) // FORK: nights only, without naps (FC-013).
         }
     }
     val hoursVsNeeded = metric(days, todayKey) { d ->
-        val need = imported.needMin[d.day] ?: needMin   // imported need wins per day
+        // FORK: imported need, then the average; one funnel with Today (FC-013).
+        val need = com.noop.ui.aura.sleepNeedMin(d.day, imported.needMin, needMin)
         d.totalSleepMin?.takeIf { it > 0.0 && need > 0.0 }?.let { it / need * 100.0 }
     }
     val restorative = metric(days, todayKey) { d ->
@@ -303,6 +304,7 @@ internal fun buildSleepModel(
         realSegments = realSegments,
         hypnogramSegments = hypnogramSegments,
         sleepDebtLedger = sleepDebtLedger,
+        debtReading = com.noop.ui.aura.DebtReading.of(sleepDebtLedger, sleepDebt.latest, imported.needMin), // FORK: FC-013.
     )
 }
 

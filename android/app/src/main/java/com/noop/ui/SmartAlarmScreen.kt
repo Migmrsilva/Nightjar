@@ -380,40 +380,33 @@ private fun WindowCard(
     countdown: Pair<String, String>? = null,
 ) {
     val deadline = (targetMinutes + windowMinutes) % (24 * 60)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Metrics.cardRadius)),
-    ) {
-        ScenicHeroBackground(modifier = Modifier.matchParentSize(), domain = DomainTheme.Rest)
-        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Shield, contentDescription = null, tint = DomainTheme.Rest.color)
-            Spacer(Modifier.width(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Overline("Guaranteed wake")
-                if (enabled) {
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(hhmm(targetMinutes), style = NoopType.number(28f), color = DomainTheme.Rest.color)
-                        Text("→", style = NoopType.title2, color = Palette.textTertiary)
-                        Text(hhmm(deadline), style = NoopType.number(28f), color = DomainTheme.Rest.bright)
-                    }
-                    // The countdown leads, with the absolute date and time under it, the way a clock
-                    // app pairs them. Both come from one resolver, so the two lines cannot disagree.
-                    countdown?.let { (relative, stamp) ->
-                        Text(relative, style = NoopType.number(22f), color = Palette.accent)
-                        Text(stamp, style = NoopType.footnote, color = Palette.textSecondary)
-                    }
-                    Text(
-                        uiString(R.string.l10n_smart_alarm_screen_a_backup_alarm_is_set_for_cf8b94fb, hhmm(deadline)),
-                        style = NoopType.footnote, color = Palette.textSecondary,
-                    )
-                } else {
-                    Text(uiString(R.string.l10n_smart_alarm_screen_off_e3de5ab0), style = NoopType.title2, color = Palette.textSecondary)
-                    Text(
-                        uiString(R.string.l10n_smart_alarm_screen_turn_on_the_smart_alarm_to_65700430),
-                        style = NoopType.footnote, color = Palette.textTertiary,
-                    )
+    // FORK: the same facts, larger and centred, in a card lit like the night (docs/FORK_CHANGES.md, FC-013).
+    com.noop.ui.aura.AuraCard(Modifier.fillMaxWidth(), tint = Palette.restColor, padding = 22.dp) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            com.noop.ui.aura.AuraIconTile(Icons.Filled.Shield, com.noop.ui.aura.AuraColors.tileSleep, glow = enabled)
+            Overline("Guaranteed wake")
+            if (enabled) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(hhmm(targetMinutes), style = com.noop.ui.aura.AuraType.hero(42f, 300), color = Palette.textPrimary)
+                    Text("→", style = NoopType.title2, color = Palette.textTertiary)
+                    Text(hhmm(deadline), style = com.noop.ui.aura.AuraType.hero(42f, 300), color = Palette.restBright)
                 }
+                // The countdown leads, with the absolute date and time under it, the way a clock
+                // app pairs them. Both come from one resolver, so the two lines cannot disagree.
+                countdown?.let { (relative, stamp) ->
+                    Text(relative, style = NoopType.headline, color = Palette.accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(stamp, style = NoopType.footnote, color = Palette.textSecondary)
+                }
+                Text(
+                    uiString(R.string.l10n_smart_alarm_screen_a_backup_alarm_is_set_for_cf8b94fb, hhmm(deadline)),
+                    style = NoopType.footnote, color = Palette.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            } else {
+                Text(uiString(R.string.l10n_smart_alarm_screen_off_e3de5ab0), style = com.noop.ui.aura.AuraType.hero(34f, 300), color = Palette.textSecondary)
+                Text(
+                    uiString(R.string.l10n_smart_alarm_screen_turn_on_the_smart_alarm_to_65700430),
+                    style = NoopType.footnote, color = Palette.textTertiary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
             }
         }
     }

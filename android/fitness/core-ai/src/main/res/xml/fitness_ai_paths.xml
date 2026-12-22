@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The AI layer's files (D-047): a photo for the helper, and the camera's food photo. Both in the cache. -->
+<paths>
+    <cache-path name="ai_images" path="ai_images/" />
+    <cache-path name="ai_camera" path="ai_camera/" />
+</paths>

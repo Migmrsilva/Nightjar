@@ -27,13 +27,33 @@ class BottomBarTabsTest {
         assertTrue("a bar tab must not also appear in the More sheet, found $both", both.isEmpty())
     }
 
-    /** Matching iOS: Today, Trends, Sleep, Coach, then More, which the bar appends itself. */
+    /**
+     * FORK: the fork's bar is Today, Train, Meals, Sleep, then More, which the bar appends itself
+     * (docs/FORK_CHANGES.md, FC-005; docs/DECISIONS.md, D-033). Upstream matches iOS: Today, Trends, Sleep, Coach.
+     */
     @Test
-    fun theBarCarriesTheSameFourNamedTabsAsIOS() {
+    fun theBarCarriesTheForkFourTabs() {
         assertEquals(
-            listOf(Destination.Today, Destination.Trends, Destination.Sleep, Destination.Coach),
+            listOf(Destination.Today, Destination.FitnessTrain, Destination.FitnessMeals, Destination.Sleep),
             barTabs.map { it.dest },
         )
+    }
+
+    /** FORK: Trends and Coach left the bar, so the More page must still reach them (D-033). */
+    @Test
+    fun trendsAndCoachAreOnTheMorePage() {
+        val inDrawer = drawerGroups.flatMap { it.items }
+        assertTrue(Destination.Trends in inDrawer)
+        assertTrue(Destination.Coach in inDrawer)
+    }
+
+    /** FORK: the Coach master switch hides the Coach row, as it hid the tab, and nothing else (D-033). */
+    @Test
+    fun coachSwitchHidesOnlyTheCoachRow() {
+        drawerGroups.forEach { group ->
+            assertEquals(group.items, moreItemsFor(group, coachEnabled = true))
+            assertEquals(group.items.filterNot { it == Destination.Coach }, moreItemsFor(group, coachEnabled = false))
+        }
     }
 
     /** A destination cannot occupy two slots; the More slot's selected state derives from this list. */

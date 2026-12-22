@@ -501,7 +501,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
                 }
             }
             lastWorkout?.let { row ->
-                val mins = ((row.durationS ?: 0.0) / 60).toInt()
+                val mins = com.noop.ui.aura.TrainingLog.minutes(listOf(row)) // FORK: FC-013, one length rule.
                 val parts = listOfNotNull(
                     "$mins min",
                     row.distanceM?.let { liveDistance(it, unitSystem) },

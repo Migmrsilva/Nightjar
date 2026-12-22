@@ -1,8 +1,14 @@
 package com.noop.widget
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * The handful of numbers the home-screen widget shows, persisted to SharedPreferences so the
@@ -45,7 +51,23 @@ data class WidgetSnapshot(
     val stressDay: Long? = null,
     /** Wall-clock millis of the last push, so the widget can show honest staleness. */
     val updatedAtMs: Long = 0L,
+    /** FORK: Effort unrounded on the stored 0–100 scale, so the widget prints the figure the app prints (FC-013). */
+    val effort: Double? = null,
 )
+
+/** FORK: what a score widget draws, read inside the composition and again at every push (FC-013). */
+@Composable
+internal fun liveSnapshot(context: Context): Pair<WidgetSnapshot, Boolean> = liveWidget {
+    // A corrupt pref must degrade to the empty-state widget, not throw while drawing.
+    runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot()) to WidgetTheme.isDark(context)
+}
+
+/** FORK: [read] again whenever [WidgetSnapshotStore.revision] moves (FC-013). */
+@Composable
+internal fun <T> liveWidget(read: () -> T): T {
+    val revision by WidgetSnapshotStore.revision.collectAsState()
+    return remember(revision) { read() }
+}
 
 /**
  * Persists snapshots and tells Glance to recompose. Both producers funnel through [push]:
@@ -59,6 +81,13 @@ data class WidgetSnapshot(
  */
 object WidgetSnapshotStore {
     private const val FILE = "noop_widget"
+
+    /**
+     * FORK: counts redraws (docs/FORK_CHANGES.md, FC-013). Glance keeps a widget's session open for a while after it
+     * draws, and an update that lands in it only recomposes. A snapshot read before `provideContent` is then drawn
+     * again as it was: after a cold start, blank scores under a store that already holds them. See [liveSnapshot].
+     */
+    internal val revision = MutableStateFlow(0)
 
     /** Prefs key for the encoded heart-rate trace (#1957). Its own key so an older build, or a wipe of
      *  the trace, leaves every scalar the other widgets read untouched. */
@@ -133,6 +162,7 @@ object WidgetSnapshotStore {
             return
         }
 
+        revision.update { it + 1 } // FORK: FC-013.
         // Update only the providers that actually have a widget placed. The ids are already in hand, and
         // `updateAll` on a provider with none still crosses into GlanceAppWidgetManager to discover that
         // for itself. Someone running just the HR widget was paying for two of those on every push.
@@ -235,6 +265,7 @@ object WidgetSnapshotStore {
         val ids = runCatching {
             GlanceAppWidgetManager(app).getGlanceIds(StressGlanceWidget::class.java)
         }.getOrDefault(emptyList())
+        revision.update { it + 1 } // FORK: FC-013.
         if (ids.isNotEmpty()) runCatching { StressGlanceWidget().updateAll(app) }
     }
 
@@ -244,6 +275,7 @@ object WidgetSnapshotStore {
             .putInt("recovery", snap.recoveryPct ?: -1)
             .putInt("rest", snap.restPct ?: -1)
             .putInt("effort", snap.effortPct ?: -1)
+            .putFloat("effortExact", snap.effort?.toFloat() ?: -1f)
             .putInt("battery", snap.batteryPct ?: -1)
             .putBoolean("connected", snap.connected)
             .putLong("updatedAt", snap.updatedAtMs)
@@ -312,6 +344,7 @@ object WidgetSnapshotStore {
             // anything that later treated the pair as writable state.
             stressDay = p.getLong(KEY_STRESS_DAY, Long.MIN_VALUE).takeIf { it == today },
             updatedAtMs = p.getLong("updatedAt", 0L),
+            effort = p.getFloat("effortExact", -1f).takeIf { it >= 0f }?.toDouble(),
         )
     }
 }
@@ -389,7 +422,7 @@ internal object RenderedGate {
         // changed nothing else, would be declined here as "nothing the widgets display changed" and the
         // curve would sit an hour behind whatever unrelated value moved next.
         val newestStress = visible.stressSeries.lastOrNull { it.level != null }
-        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|" +
+        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|${visible.effort}|" +
             "${visible.batteryPct}|${visible.connected}|${visible.heartRate}|" +
             "${visible.heartRateStale}|${visible.hrSeries.size}|${newest?.ts}|${newest?.bpm}|" +
             "${visible.stressSeries.size}|${newestStress?.ts}|${newestStress?.level}|" +

@@ -59,7 +59,8 @@ fun screenBackdropSlot(
     skyBehindCards: Boolean,
 ): (@Composable () -> Unit)? = when {
     BackgroundImageStore.isActive -> { { BackgroundImageBackdrop() } }
-    showDayCycleBackground -> { { LiquidScreenSky(fillHeight = skyBehindCards) } }
+    // FORK: the Aura glow takes the sky's place, same switch, same slot (docs/FORK_CHANGES.md, FC-013).
+    showDayCycleBackground -> { { com.noop.ui.aura.AuraGlowBackdrop(fillHeight = skyBehindCards) } }
     else -> null
 }
 

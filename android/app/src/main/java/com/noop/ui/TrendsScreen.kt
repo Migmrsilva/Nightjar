@@ -188,6 +188,7 @@ fun TrendsScreen(vm: AppViewModel) {
             Column(modifier = Modifier.staggeredAppear(index = 0)) {
                 WeeklyDigestNav(
                     days = days,
+                    shownRest = sleepPerfByDay, // FORK: FC-013.
                     weekOffset = weekOffset,
                     minWeekOffset = minWeekOffset,
                     onStep = { delta -> weekOffset = (weekOffset + delta).coerceIn(minWeekOffset, 0) },
@@ -224,8 +225,6 @@ fun TrendsScreen(vm: AppViewModel) {
                         label = { it.label },
                         onSelect = { range = it },
                     )
-                    Spacer(Modifier.weight(1f))
-                    TrendsRangeCaption(range = range, fullSubtitle = rangeSubtitle)
                 }
                 Text(
                     recovery.caption,
@@ -365,6 +364,7 @@ private fun minWeekOffset(days: List<DailyMetric>): Int {
 @Composable
 private fun WeeklyDigestNav(
     days: List<DailyMetric>,
+    shownRest: Map<String, Double>,
     weekOffset: Int,
     minWeekOffset: Int,
     onStep: (Int) -> Unit,
@@ -378,8 +378,8 @@ private fun WeeklyDigestNav(
     // #268/#463: past weeks quote Effort on the user's display scale too, same as the live card.
     val context = LocalContext.current
     val factor = effortDisplayFactor(UnitPrefs.effortScale(context))
-    val digest = remember(days, anchorDay, factor) {
-        buildWeeklyDigest(days, anchorDay, effortDisplayFactor = factor)
+    val digest = remember(days, anchorDay, factor, shownRest) {
+        buildWeeklyDigest(days, anchorDay, effortDisplayFactor = factor, shownRest = shownRest)
     }
     // "Share recap" capture: track the card's on-screen bounds, then draw the Compose host view + crop
     // (RecapShare.captureCropped) — the Compose-1.7 GraphicsLayer capture API isn't in this 1.6.8 build.
@@ -491,7 +491,12 @@ private fun WeekInReviewCard(
 
     NoopCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader(stringResource(R.string.trends_week_in_review), overline = stringResource(R.string.trends_charge_effort_rest))
+            // FORK: averages over the range picked below, so it says which; "Week in review" is the card above (FC-013).
+            val span = listOf(charge, effort, rest).first { it.values.isNotEmpty() }.effective.days
+            SectionHeader(
+                stringResource(fitness.ui.R.string.aura_averages),
+                overline = if (span == null) stringResource(R.string.trends_all_history) else stringResource(R.string.trends_trailing_days, span),
+            )
             if (chargeAvg != null) {
                 PipScoreRow(
                     label = stringResource(R.string.trends_charge), value = chargeAvg, range = 0f..100f,
@@ -564,29 +569,6 @@ private enum class TrendsRange(val days: Int?, val label: String, val longName: 
     /** This range plus every LARGER range, ascending , the auto-expand search order. */
     val widening: List<TrendsRange>
         get() = entries.dropWhile { it != this }
-}
-
-@Composable
-private fun TrendsRangeCaption(range: TrendsRange, fullSubtitle: String) {
-    val days = range.days
-    if (days == null) {
-        Overline(fullSubtitle, color = Palette.textTertiary)
-    } else {
-        // Keep both lines leading-aligned while the row's weighted spacer pins this
-        // intrinsic-width column to the shared trailing content edge.
-        Column(
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = fullSubtitle
-            },
-            horizontalAlignment = Alignment.Start,
-        ) {
-            Overline(stringResource(R.string.trends_trailing), color = Palette.textTertiary)
-            Overline(
-                pluralStringResource(R.plurals.trends_n_days, days, days),
-                color = Palette.textTertiary,
-            )
-        }
-    }
 }
 
 // MARK: - Resolved metric (mirrors TrendsView.ResolvedMetric / resolve)
@@ -810,7 +792,7 @@ private fun ChangeChip(change: Double?, higherIsBetter: Boolean?, fmt: (Double) 
     }
     // Parity with iOS #967 (fix(trends): label change indicators): a "Trend" overline above the delta chip
     // so it reads as a labeled statistic beside the ChartFooter columns instead of an unlabeled pill at the
-    // card edge. Mirrors the sibling TrendsRangeCaption's leading-aligned Overline stack + merged a11y
+    // card edge. A leading-aligned Overline stack + merged a11y
     // announcement ("Trend: +5") so TalkBack reads it as one statistic, not two.
     val trendLabel = stringResource(R.string.trends_trend)
     // A11y announces the label + delta as ONE statistic ("Trend: +5"), in natural case (not the visible

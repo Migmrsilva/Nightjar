@@ -95,6 +95,7 @@ class AiCoach(
         customAuthHeader: CustomAiAuthHeader = CustomAiAuthHeader.BEARER,
         includeSignals: Boolean = false,
     ): String = withContext(Dispatchers.IO) {
+        if (provider == AiProvider.GEMMA) return@withContext onDevice(ctx, history, consent, includeSignals) // FORK: before any key or HTTP path (FC-015).
         // Local (Custom) servers usually need no key; the cloud providers always do. The guarded read
         // returns the stored key ONLY if it belongs to THIS provider (or is a legacy cloud key), so a
         // key saved for one provider is never Bearer-sent to another provider's (or a Custom) endpoint.
@@ -167,6 +168,7 @@ class AiCoach(
                     systemPrompt,
                     customAuthHeader,
                 )
+            AiProvider.GEMMA -> error("answered above")
         }
     }
 
@@ -190,6 +192,7 @@ class AiCoach(
         includeSignals: Boolean = false,
         onDelta: (String) -> Unit,
     ): Unit = withContext(Dispatchers.IO) {
+        if (provider == AiProvider.GEMMA) return@withContext onDelta(onDevice(ctx, history, consent, includeSignals)) // FORK: before any key or HTTP path (FC-015).
         val key = AiKeyStore.read(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) {
             throw Exception("No API key set. Add your ${provider.displayName} key to use the coach.")
@@ -236,7 +239,28 @@ class AiCoach(
                 callOpenAiCompatibleStream(
                     provider, customChatUrl(customBaseUrl), model, key, groundedWithSummary, systemPrompt, onDelta, customAuthHeader,
                 )
+            AiProvider.GEMMA -> error("answered above")
         }
+    }
+
+    /**
+     * FORK: the same question for Gemma in the helper app (FC-015). The figures are read under the same [consent] as
+     * for the other providers and written by [com.noop.fork.GemmaCoach] for a small model. Nothing leaves the phone.
+     */
+    private suspend fun onDevice(ctx: Context, history: List<ChatMsg>, consent: Boolean, includeSignals: Boolean): String {
+        require(history.isNotEmpty()) { "Ask a question first." }
+        require(history.last().role == "user") { "The last message must be your question." }
+        val data = if (!consent) {
+            com.noop.fork.GemmaCoach.NO_DATA
+        } else {
+            val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
+            val now = System.currentTimeMillis() / 1000L
+            val workouts = runCatching { visibleWorkoutRows(now - 60L * 86_400L, now) }.getOrDefault(emptyList())
+            val signals = if (includeSignals) runCatching { buildSignalsContext() }.getOrNull() else null
+            com.noop.fork.GemmaCoach.data(days, workouts, java.time.ZonedDateTime.now()) + signals?.takeIf { it.isNotBlank() }?.let { "\n$it" }.orEmpty()
+        }
+        val system = com.noop.fork.GemmaCoach.system(NoopPrefs.coachSystemPrompt(ctx))
+        return com.noop.fork.GemmaCoach.answer(ctx, system, com.noop.fork.GemmaCoach.prompt(history, data))
     }
 
     /**
@@ -297,6 +321,7 @@ class AiCoach(
             }
             AiProvider.GEMINI -> builder.addHeader("x-goog-api-key", key!!)
             AiProvider.CUSTOM -> applyCustomAuthHeader(builder, key, customAuthHeader)
+            AiProvider.GEMMA -> Unit // FORK: never here, as it has no key (FC-015).
         }
 
         runCatching {
@@ -335,7 +360,7 @@ class AiCoach(
     ): String? {
         if (!consent) return null
         val key = AiKeyStore.read(ctx, provider)
-        if (key == null && provider != AiProvider.CUSTOM) return null
+        if (key == null && provider != AiProvider.CUSTOM && provider != AiProvider.GEMMA) return null // FORK: Gemma has no key (FC-015).
         if (provider == AiProvider.CUSTOM && (customBaseUrl.isBlank() || model.isBlank())) return null
         return runCatching {
             val history = listOf(ChatMsg(role = "user", text = BRIEF_INSTRUCTION))
@@ -1276,7 +1301,7 @@ class AiCoach(
                     val keep = when (provider) {
                         AiProvider.OPENAI -> id.startsWith("gpt") || id.startsWith("o")
                         AiProvider.ANTHROPIC, AiProvider.CUSTOM -> true
-                        AiProvider.GEMINI -> true
+                        AiProvider.GEMINI, AiProvider.GEMMA -> true
                     }
                     if (keep) ids.add(id)
                 }

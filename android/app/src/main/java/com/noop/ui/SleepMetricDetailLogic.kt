@@ -60,7 +60,8 @@ internal fun buildSleepMetricPoints(
             // source of truth the Today Rest score uses (RestScorer.restFromDaily, the composite the
             // sleep_performance series carries) — not a local hours-vs-need approximation. Keeps the
             // graph and the score in agreement. (#614 follow-up)
-            "performance" -> RestScorer.restFromDaily(d)?.takeIf { it in 0.0..100.0 }
+            // FORK: an imported score wins its day here as it does on the tile (FC-013).
+            "performance" -> (imported.performance[d.day] ?: RestScorer.restFromDaily(d))?.takeIf { it in 0.0..100.0 }
             "efficiency"  -> d.efficiency?.let { if (it <= 1.0) it * 100.0 else it }
             "consistency" -> {
                 val idx = days.indexOf(d)
@@ -72,7 +73,11 @@ internal fun buildSleepMetricPoints(
                     (100.0 * (1.0 - sd / 90.0)).coerceIn(0.0, 100.0)
                 }
             }
-            "hours_vs_needed" -> d.totalSleepMin?.takeIf { it > 0.0 }?.let { minOf(100.0, it / needMin * 100.0) }
+            "hours_vs_needed" -> d.totalSleepMin?.takeIf { it > 0.0 }?.let {
+                // FORK: the need the Sleep tile and the ring use (docs/FORK_CHANGES.md, FC-013).
+                val need = com.noop.ui.aura.sleepNeedMin(d.day, imported.needMin, needMin)
+                minOf(100.0, it / need * 100.0)
+            }
             "restorative" -> {
                 val dp = d.deepMin ?: return@mapNotNull null
                 val rm = d.remMin ?: return@mapNotNull null

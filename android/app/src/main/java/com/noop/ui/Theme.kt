@@ -45,9 +45,10 @@ object Palette {
 
     // The active scheme's tokens — snapshot state, so a flip re-resolves every read below (in
     // composables AND Canvas DrawScopes) with no call-site changes. Set by NoopTheme.
-    internal var active by mutableStateOf(DarkTokens)
+    // FORK: starts on the Aura palette (docs/FORK_CHANGES.md, FC-013).
+    internal var active by mutableStateOf(com.noop.ui.aura.AuraDarkTokens)
     /** True when the light scheme is active (surface code uses this for the per-scheme idiom). */
-    val isLight: Boolean get() = active === LightTokens
+    val isLight: Boolean get() = active === LightTokens || active === com.noop.ui.aura.AuraLightTokens
 
     // Chart style — when CLASSIC, the DATA accessors below return the throwback red→green ramps
     // (light/dark tuned). Reads ChartStylePrefs.style (snapshot state) so a flip re-colours live.
@@ -83,21 +84,24 @@ object Palette {
     // recovery/strain/sleep DATA worlds are never themed by this. Reads AccentPrefs snapshot state so a
     // change is live. Twin of macOS StrandPalette.accent* branching on AccentColor.
     val accent get() = when (AccentPrefs.color) {
-        AccentColor.MINT -> active.accent
+        AccentColor.AURA -> active.accent // FORK: the Aura palette's own accent (FC-013).
+        AccentColor.MINT -> if (isLight) LightTokens.accent else DarkTokens.accent
         AccentColor.WHOOP_BLUE -> if (isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)
         AccentColor.CUSTOM -> AccentColor.parseHex(AccentPrefs.customHex, active.accent)
     }
     val accentHover get() = when (AccentPrefs.color) {
-        AccentColor.MINT -> active.accentHover
+        AccentColor.AURA -> active.accentHover
+        AccentColor.MINT -> if (isLight) LightTokens.accentHover else DarkTokens.accentHover
         AccentColor.WHOOP_BLUE -> if (isLight) Color(0xFF3A6FC0) else Color(0xFF8FBEEC)
         AccentColor.CUSTOM -> AccentColor.lighten(AccentPrefs.customHex)
     }
     val accentMuted get() = when (AccentPrefs.color) {
-        AccentColor.MINT -> active.accentMuted
+        AccentColor.AURA -> active.accentMuted
+        AccentColor.MINT -> if (isLight) LightTokens.accentMuted else DarkTokens.accentMuted
         AccentColor.WHOOP_BLUE -> (if (isLight) Color(0xFF234F9E) else Color(0xFF60A0E0)).copy(alpha = 0.18f)
         AccentColor.CUSTOM -> AccentColor.parseHex(AccentPrefs.customHex, active.accent).copy(alpha = 0.18f)
     }
-    val focusRing get() = if (AccentPrefs.color == AccentColor.MINT) active.focusRing else accent
+    val focusRing get() = if (AccentPrefs.color == AccentColor.AURA) active.focusRing else accent
     const val disabledOpacity = 0.45f
 
     // Recovery / Charge gradient.
@@ -405,7 +409,7 @@ object Metrics {
     val space18 = 18.dp
     val space24 = 24.dp
     val sourceBadgeHeight = 18.dp
-    val cardRadius = 18.dp   // Bevel continuous radius (18–22dp)
+    val cardRadius = 24.dp   // FORK: Aura's rounder cards (upstream: 18.dp), FC-013.
     val cornerXs = 2.dp
     val cornerSm = 12.dp
     val cornerBadge = 6.dp
@@ -419,6 +423,7 @@ object Metrics {
     // Spacer rows that broke that rhythm). One token = uniform, consistent gaps across the screens.
     val screenRowSpacing = 20.dp
     val screenPadding = 24.dp
+    val screenGutter = 18.dp // FORK: side inset of every scaffold (upstream: a 28.dp literal), FC-013.
     val tileHeight = 108.dp   // every metric tile is this tall
     val chartHeight = 220.dp
     val dialogScrollableMaxHeight = 560.dp
@@ -465,34 +470,37 @@ object Metrics {
 // values don't reflow; Monospace is reserved for the `mono` raw/log style only.
 
 object NoopType {
-    // Helvetica Neue family — falls back to the platform grotesque (SansSerif) when
-    // no res/font/helvetica_neue asset is bundled, per the v3 type spec.
-    private val sans = FontFamily.SansSerif
+    // FORK: Instrument Sans for reading and Outfit for titles and numerals (docs/FORK_CHANGES.md, FC-013).
+    private val sans = com.noop.ui.aura.AuraType.text
+    private val displaySans = com.noop.ui.aura.AuraType.display
     private val monoFamily = FontFamily.Monospace
 
-    /** Display 64–80 / Bold — the recovery ring number. Tight tracking (≈ -0.04em),
+    /** Numbers at or above this size are drawn in the display face; smaller ones stay in the text face. */
+    private const val displayFrom = 17f
+
+    /** Display 64–80 / Light — the recovery ring number. Tight tracking,
      *  tabular figures so a changing value never reflows. Mirrors StrandFont.display. */
     fun display(size: Float = 72f) = TextStyle(
-        fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = size.sp,
+        fontFamily = displaySans, fontWeight = FontWeight.Light, fontSize = size.sp,
         letterSpacing = displayTracking(size).sp, fontFeatureSettings = "tnum",
     )
 
-    /** The tight tracking for big display numbers (≈ -0.04em). Already applied inside
+    /** The tight tracking for big display numbers (≈ -0.02em). Already applied inside
      *  display(); exposed to mirror StrandFont.displayTracking. */
-    fun displayTracking(size: Float = 72f): Float = -size * 0.04f
+    fun displayTracking(size: Float = 72f): Float = -size * 0.02f
 
-    val title1 = TextStyle(fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 28.sp)
-    val title2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
-    val headline = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+    val title1 = TextStyle(fontFamily = displaySans, fontWeight = FontWeight.SemiBold, fontSize = 30.sp)
+    val title2 = TextStyle(fontFamily = displaySans, fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+    val headline = TextStyle(fontFamily = displaySans, fontWeight = FontWeight.Medium, fontSize = 17.sp)
     val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
-    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
+    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.5.sp)
     val caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp)
-    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
+    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.5.sp)
 
-    /** Overline 11 / Bold, +1.4 tracking, ALL-CAPS at use site. */
+    /** Overline 11 / SemiBold, +1.3 tracking, ALL-CAPS at use site. */
     val overline = TextStyle(
-        fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-        letterSpacing = 1.4.sp,
+        fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
+        letterSpacing = 1.3.sp,
     )
 
     /** Mono 13 — raw / log views. */
@@ -500,8 +508,8 @@ object NoopType {
 
     /** A numeric style at an arbitrary size — the house sans with TABULAR figures
      *  ('tnum') so live values don't reflow. Mirrors StrandFont.number. */
-    fun number(size: Float, weight: FontWeight = FontWeight.SemiBold) = TextStyle(
-        fontFamily = sans, fontWeight = weight, fontSize = size.sp, fontFeatureSettings = "tnum",
+    fun number(size: Float, weight: FontWeight = FontWeight.Medium) = TextStyle(
+        fontFamily = if (size >= displayFrom) displaySans else sans, fontWeight = weight, fontSize = size.sp, fontFeatureSettings = "tnum",
     )
 
     fun mono(size: Float, weight: FontWeight = FontWeight.Normal) = TextStyle(
@@ -516,7 +524,7 @@ object NoopType {
     val tileValue = number(24f)
     val tileValueLarge = number(26f)
 
-    const val overlineTracking = 1.4f
+    const val overlineTracking = 1.3f
 }
 
 // MARK: - Material3 bridge
@@ -535,6 +543,22 @@ internal fun noopColorScheme(t: PaletteTokens, dark: Boolean): ColorScheme {
         onPrimaryContainer = if (dark) Palette.accentHover else Palette.accent,
         secondary = t.metricPurple,
         onSecondary = if (dark) t.surfaceBase else Color(0xFFFFFFFF),
+        // FORK: every remaining container role, so sheets, menus and tonal buttons never fall back to
+        // Material's own greys and purples (FC-013).
+        secondaryContainer = Palette.accentMuted,
+        onSecondaryContainer = if (dark) Palette.accentHover else Palette.accent,
+        tertiary = t.metricCyan,
+        onTertiary = if (dark) t.surfaceBase else Color(0xFFFFFFFF),
+        tertiaryContainer = t.surfaceInset,
+        onTertiaryContainer = t.textPrimary,
+        surfaceTint = t.surfaceRaised,
+        surfaceDim = t.surfaceBase,
+        surfaceBright = t.surfaceOverlay,
+        surfaceContainerLowest = t.surfaceBase,
+        surfaceContainerLow = t.surfaceRaised,
+        surfaceContainer = t.surfaceOverlay,
+        surfaceContainerHigh = t.surfaceOverlay,
+        surfaceContainerHighest = t.surfaceInset,
         background = t.surfaceBase,
         onBackground = t.textPrimary,
         surface = t.surfaceRaised,
@@ -563,10 +587,10 @@ private val NoopMaterialTypography = Typography(
 
 private val NoopShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(16.dp), // FORK: rounder, with the Aura cards (FC-013).
     medium = RoundedCornerShape(Metrics.cardRadius),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 /**
@@ -582,7 +606,7 @@ fun NoopTheme(content: @Composable () -> Unit) {
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val tokens = if (dark) DarkTokens else LightTokens
+    val tokens = if (dark) com.noop.ui.aura.AuraDarkTokens else com.noop.ui.aura.AuraLightTokens // FORK: FC-013.
     if (Palette.active !== tokens) Palette.active = tokens
 
     // Status-/nav-bar icon appearance: light icons on the dark theme, dark icons on the warm-paper

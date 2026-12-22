@@ -104,6 +104,18 @@ enum class AiProvider(
         models = emptyList(),
         endpoint = "",
         modelsEndpoint = "",
+    ),
+
+    /**
+     * FORK: Gemma in the on-device AI helper app (docs/DECISIONS.md, D-063; FC-015). No key, no endpoint and no
+     * network: [AiCoach] hands the question to [com.noop.fork.GemmaCoach] before any of the HTTP paths.
+     */
+    GEMMA(
+        displayName = "Gemma (free)",
+        defaultModel = com.noop.fork.GemmaCoach.MODEL,
+        models = listOf(com.noop.fork.GemmaCoach.MODEL),
+        endpoint = "",
+        modelsEndpoint = "",
     );
 
     companion object {

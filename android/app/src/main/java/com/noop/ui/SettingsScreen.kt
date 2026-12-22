@@ -535,6 +535,7 @@ fun SettingsScreen(
     onOpenBackupSync: () -> Unit = {},
     onOpenSelfHostedPush: () -> Unit = {},
     onOpenStepsCalibration: () -> Unit = {},
+    searchPages: List<com.noop.ui.aura.SearchPage> = emptyList(), // FORK: FC-013.
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -932,6 +933,8 @@ fun SettingsScreen(
         // (SharedPreferences is not observable; `mutate` bumps `rev` after each write).
         @Suppress("UNUSED_VARIABLE") val tick = rev
 
+        com.noop.ui.aura.AuraSettingsSearch(searchPages) // FORK: FC-013.
+
         // --- Profile photo (optional, on-device) ---
         // Split into its own section ahead of the body-numbers Profile card, mirroring the iOS
         // SettingsView `profilePhotoCard` (person.crop.circle, the offline blurb). A large avatar + a
@@ -941,7 +944,7 @@ fun SettingsScreen(
         // Day streak (#569): consecutive days with a Charge score, computed on-device from your own
         // history. Uses NoopCard directly (not SettingsSection) to keep the wiring self-contained.
         val streaks by vm.streaks.collectAsStateWithLifecycle()
-        NoopCard(tint = Palette.chargeColor) {
+        if (!com.noop.ui.aura.SettingsSearch.active) NoopCard(tint = Palette.chargeColor) { // FORK: not a result (FC-013).
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(uiString(R.string.settings_streak_title), style = NoopType.subhead, color = Palette.textPrimary)
                 Text(
@@ -1603,9 +1606,14 @@ fun SettingsScreen(
             SettingsRowDivider()
             // Chrome accent colour — links/buttons/selection tint only. The recovery/strain/sleep DATA
             // colours follow "Chart colours", never this. Custom reveals RGB sliders.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_accent)) {
+            // FORK: on its own line, like the sleep chart below: four names beside a label left it one letter wide (FC-013).
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(uiString(R.string.l10n_settings_screen_accent), style = NoopType.body, color = Palette.textPrimary)
                 SegmentedPillControl(
-                    items = listOf(AccentColor.MINT, AccentColor.WHOOP_BLUE, AccentColor.CUSTOM),
+                    items = listOf(AccentColor.AURA, AccentColor.MINT, AccentColor.WHOOP_BLUE, AccentColor.CUSTOM),
                     selection = accentColor,
                     label = { it.label },
                     onSelect = { c ->
@@ -1691,6 +1699,10 @@ fun SettingsScreen(
                     NoopPrefs.setQuietMotion(context, it)
                 },
             )
+
+            // FORK: the same picker as Edit Today (FC-013).
+            SettingsRowDivider()
+            com.noop.ui.aura.HeroStylePicker(Modifier.fillMaxWidth().padding(vertical = 4.dp))
 
             // Which gauge Today draws (#2311 follow-up). Sits with the display toggles rather than in an
             // experimental section: neither option is a prototype, one replaced the other. Like the
@@ -2071,6 +2083,8 @@ fun SettingsScreen(
                 )
             }
         }
+
+        com.noop.ui.aura.AuraWidgetsCard() // FORK: FC-013.
 
         // --- App icon (v3 "Titanium & Gold") ---
         // Two staged launcher icons — machined titanium (default) and blued/dark-blue titanium. The
@@ -2675,7 +2689,7 @@ fun SettingsScreen(
         SettingsDisclosureGroup(
             title = uiString(R.string.l10n_settings_screen_advanced_4d064726),
             subtitle = "Experimental probes, diagnostics, raw-sensor export, and the Trends report. Tucked away to keep the everyday screen tidy.",
-            expanded = advancedOpen,
+            expanded = advancedOpen || com.noop.ui.aura.SettingsSearch.active, // FORK: searched too (FC-013).
             onToggle = { advancedOpen = !advancedOpen; SettingsDisclosurePrefs.write(NoopPrefs.of(context), advancedOpen) },
         ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.screenRowSpacing)) {
@@ -3306,7 +3320,7 @@ fun SettingsScreen(
 
         // --- Trends report (#436) — shareable offline PDF over a date range. Self-contained
         // card (its own NoopCard + range picker + CTA), so it drops in without a SettingsSection wrapper.
-        TrendsReportExportSection(vm)
+        if (com.noop.ui.aura.SettingsSearch.shows("Trends report PDF", "export share")) TrendsReportExportSection(vm) // FORK: FC-013.
         } // end Advanced disclosure content Column
         } // end SettingsDisclosureGroup("Advanced")
 
@@ -3760,14 +3774,14 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Filled.Info,
             title = uiString(R.string.l10n_settings_screen_about_6b21fb79),
-            blurb = "NOOP: all your data, none of the cloud.",
+            blurb = "Built on NOOP: all your data, none of the cloud.", // FORK: this version's name (FC-016).
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text("NOOP", style = NoopType.title2, color = Palette.textPrimary)
+                    Text(uiString(R.string.app_name), style = NoopType.title2, color = Palette.textPrimary) // FORK: this version's name (FC-016).
                     StatePill("v${BuildConfig.VERSION_NAME}", tone = StrandTone.Neutral, showsDot = false)
                 }
 

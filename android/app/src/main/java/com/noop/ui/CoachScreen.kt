@@ -2,6 +2,8 @@ package com.noop.ui
 
 import com.noop.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,6 +61,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noop.ai.AiKeyStore
 import com.noop.ai.AiProvider
 import com.noop.ai.ChatMsg
 import com.noop.ai.CustomAiAuthHeader
@@ -132,14 +135,26 @@ private fun CoachSetup(vm: CoachViewModel) {
     val error by vm.error.collectAsStateWithLifecycle()
     var keyInput by remember { mutableStateOf("") }
     val isCustom = provider == AiProvider.CUSTOM
+    // FORK: a first visit starts on the provider that costs nothing, where its helper app is installed (FC-015).
+    LaunchedEffect(Unit) {
+        if (!AiKeyStore.hasChosenProvider(context) && fitness.ai.AiGraph.helper(context).installed()) vm.selectProvider(context, AiProvider.GEMMA)
+    }
 
+    // FORK: the Coach's face and what it can be asked, before the form (docs/FORK_CHANGES.md, FC-013).
+    com.noop.ui.aura.AuraCompanionHero(
+        stringResource(fitness.ui.R.string.aura_coach_choose), stringResource(fitness.ui.R.string.aura_coach_choose_body),
+    )
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        SUGGESTED_PROMPTS.take(3).forEach { com.noop.ui.aura.AuraTag(it, Palette.accent) }
+    }
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
                 Text(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), style = NoopType.headline, color = Palette.textPrimary)
             }
-            Text(
+            // FORK: Gemma has its own words below (FC-015).
+            if (provider != AiProvider.GEMMA) Text(
                 if (isCustom)
                     "Point the coach at any OpenAI-compatible server: a local model (Ollama, LM " +
                         "Studio, llama.cpp) keeps everything on your device; an API key is optional."
@@ -153,11 +168,17 @@ private fun CoachSetup(vm: CoachViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Overline("Provider")
                 SegmentedPillControl(
-                    items = AiProvider.entries,
+                    items = com.noop.ui.aura.COACH_PROVIDERS, // FORK: the free one first (FC-015).
                     selection = provider,
                     label = { it.displayName },
                     onSelect = { vm.selectProvider(context, it) },
+                    modifier = Modifier.horizontalScroll(rememberScrollState()), // FORK: four names do not fit a phone (FC-013).
                 )
+            }
+
+            if (provider == AiProvider.GEMMA) { // FORK: no key, no address, no model to pick (FC-015).
+                com.noop.ui.aura.GemmaSetup(vm)
+                return@Column
             }
 
             // Server URL, Custom (local LLM) only.
@@ -344,7 +365,9 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 // keep their intrinsic single-line width so they can never be squeezed into a vertical
                 // stack (#1074).
                 StatePill(
-                    title = uiString(R.string.l10n_coach_screen_provider_displayname_model_8b39f761, provider.displayName, model),
+                    // FORK: the model says it all, and both names did not fit beside each other (FC-015).
+                    title = if (provider == AiProvider.GEMMA) model
+                        else uiString(R.string.l10n_coach_screen_provider_displayname_model_8b39f761, provider.displayName, model),
                     tone = StrandTone.Accent, showsDot = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -363,7 +386,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
                 )
                 Spacer(Modifier.width(4.dp))
                 val keyInteraction = remember { MutableInteractionSource() }
-                Icon(
+                if (provider != AiProvider.GEMMA) Icon( // FORK: no key to correct (FC-015).
                     Icons.Filled.Edit,
                     contentDescription = uiString(R.string.coach_key_rejected_action),
                     tint = Palette.textSecondary,
@@ -413,19 +436,15 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
 
         // Transcript or empty-state with suggested prompts.
         if (messages.isEmpty()) {
-            NoopCard(padding = 18.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        uiString(R.string.l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca),
-                        style = NoopType.subhead, color = Palette.textSecondary,
-                    )
-                    SuggestedPrompts(prompts = suggestions, onPick = { input = it })
-                }
-            }
+            // FORK: the Coach's face over the same line and prompts (docs/FORK_CHANGES.md, FC-013).
+            com.noop.ui.aura.AuraCompanionHero(
+                stringResource(fitness.ui.R.string.aura_coach_ask), uiString(R.string.l10n_coach_screen_ask_anything_about_your_recent_recovery_e6c287ca),
+            )
+            SuggestedPrompts(prompts = suggestions, onPick = { input = it })
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                messages.forEach { msg -> ChatBubble(msg, vm) }
-                if (sending) ThinkingBubble()
+                messages.filter { it.text.isNotEmpty() }.forEach { msg -> ChatBubble(msg, vm) } // FORK: no empty bubble while the first words are awaited (FC-015).
+                if (sending) ThinkingBubble(if (provider == AiProvider.GEMMA) stringResource(fitness.ai.R.string.ai_coach_thinking) else null)
                 // K7: follow-up suggestion chips after each assistant reply (when not mid-send).
                 if (!sending && messages.isNotEmpty() && messages.last().role == "assistant") {
                     SuggestedPrompts(prompts = vm.followUpSuggestions, onPick = { input = it })
@@ -529,7 +548,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit) {
         }
 
         // Privacy note repeated under the input so it's always on screen.
-        PrivacyNote(local = provider == AiProvider.CUSTOM)
+        if (provider == AiProvider.GEMMA) com.noop.ui.aura.GemmaNote() else PrivacyNote(local = provider == AiProvider.CUSTOM)
     }
 }
 
@@ -627,7 +646,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
 }
 
 @Composable
-private fun ThinkingBubble() {
+private fun ThinkingBubble(label: String? = null) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Row(
             modifier = Modifier
@@ -638,12 +657,8 @@ private fun ThinkingBubble() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = Palette.accent,
-            )
-            Text(uiString(R.string.l10n_coach_screen_thinking_a60d9c9c), style = NoopType.subhead, color = Palette.textSecondary)
+            com.noop.ui.aura.AuraCompanion(34.dp, thinking = true) // FORK: a spinner upstream (FC-013).
+            Text(label ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c), style = NoopType.subhead, color = Palette.textSecondary)
         }
     }
 }
@@ -668,16 +683,16 @@ private fun SuggestedPrompts(prompts: List<String>, onPick: (String) -> Unit) {
             val chipInteraction = remember { MutableInteractionSource() }
             Text(
                 prompt,
-                style = NoopType.caption,
+                style = NoopType.subhead,
                 color = Palette.textPrimary,
                 modifier = Modifier
                     .wrapContentWidth()
                     .clip(shape)
-                    .background(Palette.surfaceInset)
-                    .border(1.dp, Palette.hairline, shape)
+                    .background(Palette.surfaceRaised)
+                    .border(1.dp, Palette.textPrimary.copy(alpha = 0.06f), shape)
                     .liquidPress(chipInteraction)
                     .clickable(interactionSource = chipInteraction, indication = null) { onPick(prompt) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp, vertical = 11.dp)
                     .semantics { contentDescription = uiString(R.string.l10n_coach_screen_suggested_prompt_prompt_379c0b15, prompt) },
             )
         }

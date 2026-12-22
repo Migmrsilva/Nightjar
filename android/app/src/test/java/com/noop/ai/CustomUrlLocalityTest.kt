@@ -50,7 +50,7 @@ class CustomUrlLocalityTest {
     @Test
     fun `built in cloud provider endpoints are https only`() {
         AiProvider.entries
-            .filter { it != AiProvider.CUSTOM }
+            .filter { it != AiProvider.CUSTOM && it != AiProvider.GEMMA } // FORK: Gemma has no endpoint (FC-015).
             .forEach { provider ->
                 assertTrue("${provider.name} chat endpoint must be HTTPS", provider.endpoint.startsWith("https://"))
                 assertTrue("${provider.name} models endpoint must be HTTPS", provider.modelsEndpoint.startsWith("https://"))

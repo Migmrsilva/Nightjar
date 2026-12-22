@@ -96,6 +96,8 @@ internal data class SleepModel(
     /** Rolling 14-night sleep-debt ledger: Σ(slept − personal need) across the recent
      *  fortnight, with the per-night deltas behind it. Computed once per data change. (#242) */
     val sleepDebtLedger: SleepDebtLedger,
+    /** FORK: the debt card on the need and debt the rest of the screen states; null for NOOP's own (FC-013). */
+    val debtReading: com.noop.ui.aura.DebtReading? = null,
 )
 
 /** The night the ◀/▶ chevrons selected: its MAIN session, the day-metric key it resolves to, its

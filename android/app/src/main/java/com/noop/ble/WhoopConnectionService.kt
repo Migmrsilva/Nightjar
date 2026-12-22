@@ -24,7 +24,6 @@ import com.noop.alarm.SmartAlarmScheduler
 import com.noop.alarm.SmartAlarmStore
 import com.noop.analytics.BatteryEstimator
 import com.noop.analytics.IllnessWatch
-import com.noop.analytics.RestScorer
 import com.noop.data.DailyMetric
 import com.noop.location.GpsSession
 import com.noop.location.LocationTracker
@@ -85,10 +84,12 @@ private data class NotifyTick(
 internal data class NotifyDayState(
     val todayRecovery: Double?,
     val widgetRecovery: Int?,
-    val widgetRest: Int?,
     val widgetEffort: Int?,
     val illness: String?,
     val days: List<DailyMetric>,
+    val widgetEffortExact: Double? = null, // FORK: FC-013.
+    /** FORK: the day Today shows, which is the one the widget's Rest is read for (FC-013). */
+    val todayKey: String = "",
 )
 
 /**
@@ -128,12 +129,13 @@ internal class NotifyDayStateCache(
         val state = NotifyDayState(
             todayRecovery = todayRow?.recovery,
             widgetRecovery = anchorRow?.recovery?.roundToInt(),
-            widgetRest = anchorRow?.let { RestScorer.restFromDaily(it)?.roundToInt() },
             widgetEffort = anchorRow?.strain?.roundToInt(),
             illness = if (illnessEnabled && todayRow != null && days.lastOrNull()?.day == todayRow.day) {
                 illnessEvaluator(days)
             } else null,
             days = days,
+            widgetEffortExact = anchorRow?.strain,
+            todayKey = todayRow?.day ?: logicalKey,
         )
         cachedDays = days
         cachedLogicalKey = logicalKey
@@ -155,6 +157,10 @@ class WhoopConnectionService : Service() {
 
     /** Daily analytics projection shared across the notification's ~1 Hz live-state ticks. */
     private val notifyDayStateCache = NotifyDayStateCache()
+
+    // FORK: the widget's Rest, read from the store once per day-state rather than on every heartbeat (FC-013).
+    private var widgetRestFor: NotifyDayState? = null
+    private var widgetRest: Int? = null
 
     /** Watches [GpsSession] and runs the platform location stream while a GPS workout is active. This
      *  is what makes route tracking survive the screen turning off (#215): the collection lives on the
@@ -527,15 +533,22 @@ class WhoopConnectionService : Service() {
                     } else {
                         null
                     }
+                    if (widgetRestFor !== dayState) {
+                        val app = application as NoopApplication
+                        widgetRest = com.noop.ui.aura.RestReading.today(
+                            repo, app.sourceCoordinator.activeDeviceId.value ?: app.activeDeviceId, dayState.todayKey,
+                        )?.roundToInt()
+                        widgetRestFor = dayState
+                    }
                     WidgetSnapshotStore.push(
                         this@WhoopConnectionService,
                         WidgetSnapshot(
                             recoveryPct = dayState.widgetRecovery,
-                            // Rest = the sleep_performance composite from the anchor row's banked stage
-                            // figures (pure, honest-null until last night is scored); Effort = the 0-100
+                            // FORK: Rest through the resolver Today reads (FC-013); Effort = the 0-100
                             // strain. Widget-only carry, so it shows the same day as Today. (#516/#911)
-                            restPct = dayState.widgetRest,
+                            restPct = widgetRest,
                             effortPct = dayState.widgetEffort,
+                            effort = dayState.widgetEffortExact, // FORK: FC-013.
                             heartRate = state.heartRate,
                             // The ACTIVE device's charge (#2075). This service is the widget's
                             // HEARTBEAT, so publishing the WHOOP's field here would have overwritten the

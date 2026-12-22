@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_app_name">Fitness AI helper</string>
+    <string name="helper_about">This app runs Google\'s Gemma 4 model on your phone, so the fitness app can name the foods in a photo and summarise your week without the internet. You do not open it again after the download: the fitness app uses it in the background.</string>
+    <string name="helper_status_missing">The model is not on this phone yet. It is a one-time download of %1$s.</string>
+    <string name="helper_status_downloading">Downloading the model: %1$s of %2$s. It continues in the background, over Wi-Fi only.</string>
+    <string name="helper_status_checking">Checking the downloaded file…</string>
+    <string name="helper_status_ready">Ready. The model uses %1$s on this phone.</string>
+    <string name="helper_failed_download">The download did not finish. Check the Wi-Fi and try again.</string>
+    <string name="helper_failed_mismatch">The downloaded file was not the expected one, so it was deleted. Try again.</string>
+    <string name="helper_failed_space">Not enough free space: the model needs %1$s and the phone has %2$s.</string>
+    <string name="helper_download">Download the model</string>
+    <string name="helper_try_again">Try again</string>
+    <string name="helper_cancel">Cancel the download</string>
+    <string name="helper_delete">Delete the model</string>
+    <string name="helper_download_title">Gemma 4 for the fitness app</string>
+    <string name="helper_download_text">The on-device AI model, 2.6 GB</string>
+    <string name="helper_privacy">Photos and text from the fitness app are handled on this phone and deleted after each answer. The helper uses the internet only to download the model.</string>
+    <string name="helper_license">Gemma 4 licence (Apache 2.0)</string>
+</resources>

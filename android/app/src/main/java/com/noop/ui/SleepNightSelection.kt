@@ -216,6 +216,17 @@ internal fun consistencyNightSpans(
         .mapNotNull { blocks -> mainSleepSpan(blocks.sortedBy { it.effectiveStartTs }, habitualMidsleepSec) }
         .takeLast(limit)
 
+/**
+ * FORK: every night as the block it starts with, naps left out (docs/FORK_CHANGES.md, FC-013). The regularity score
+ * reads these, the same nights the bars beside it draw: from raw sessions a morning nap counted as a bedtime ten
+ * hours late and one of them took the score to 0.
+ */
+internal fun mainNightStarts(sleeps: List<SleepSession>, habitualMidsleepSec: Long? = null): List<SleepSession> =
+    sleeps.groupBy { localDayString(it.endTs) }
+        .toSortedMap()
+        .values
+        .mapNotNull { blocks -> mainSleepGroup(blocks.sortedBy { it.effectiveStartTs }, habitualMidsleepSec).firstOrNull() }
+
 /** Longest a leading block can be and still be treated as a spurious pre-sleep awake stub (lying in bed
  *  before sleep). Generous (a few hours) because the reporter's stub ran 21:41 → 00:27 — ~2h45m of pre-sleep
  *  awake — so a tight cap missed it (#736). The real guard against swallowing a genuine first sleep fragment

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The AI settings screen (docs/DECISIONS.md, D-044 to D-047). -->
+    <string name="ai_title">AI (optional)</string>
+    <string name="ai_intro">AI is optional and off until you choose a provider for a task. Every feature works without it. Nothing is sent until you use a task, and every answer is a suggestion you confirm.</string>
+    <string name="ai_use_for">Use AI for</string>
+    <string name="ai_task_food_photo">Food photos</string>
+    <string name="ai_task_food_photo_note">Names the foods in a photo; you match each one to a food and enter the amount.</string>
+    <string name="ai_task_week_summary">Weekly summary</string>
+    <string name="ai_task_week_summary_note">A short review of your week on the Insights screen.</string>
+    <string name="ai_task_program_draft">Program drafts</string>
+    <string name="ai_task_program_draft_note">A starting program from your days, session length and equipment, for you to enter as routines.</string>
+    <string name="ai_off">Off</string>
+    <string name="ai_choose_for">AI for %1$s</string>
+
+    <string name="ai_kind_on_device">On this phone (Gemma)</string>
+    <string name="ai_kind_local_server">Local server</string>
+    <string name="ai_kind_claude">Claude (your API key)</string>
+    <string name="ai_kind_cloud_note">Sends this task\'s data to Anthropic.</string>
+
+    <string name="ai_on_device_title">On this phone</string>
+    <string name="ai_on_device_about">Google\'s Gemma 4 E2B runs in the separate Fitness AI helper app. Photos, summaries and Coach chats stay on the phone and work in airplane mode. It names foods, summarises weeks and answers the Coach; it does not draft programs.</string>
+    <string name="ai_helper_ready">Ready. The model is on this phone.</string>
+    <string name="ai_helper_no_model">The helper is installed. Open it and download the model (about 2.6 GB, over Wi-Fi).</string>
+    <string name="ai_helper_downloading">The model is downloading in the helper.</string>
+    <string name="ai_helper_not_installed">Install the Fitness AI helper app from the same place as this app.</string>
+    <string name="ai_helper_untrusted">The installed helper is not signed like this app, so it is not used. Install the helper from the same place as this app.</string>
+    <string name="ai_helper_old_android">On-device AI needs Android 10 or newer.</string>
+    <string name="ai_helper_wrong_version">This app and the helper do not match. Update both.</string>
+    <string name="ai_helper_unreachable">The helper did not answer. Open it once, then check again.</string>
+    <string name="ai_helper_checking">Checking the helper…</string>
+    <!-- The Coach on Gemma (docs/DECISIONS.md, D-063). -->
+    <string name="ai_coach_about">Google\'s small Gemma model answers on this phone. No account, no API key, no cost, and it works without internet.</string>
+    <string name="ai_coach_consent">Let the Coach read my data</string>
+    <string name="ai_coach_consent_note">Charge, sleep, HRV and workouts. They stay on this phone.</string>
+    <string name="ai_coach_consent_on">On: Gemma reads your charge, sleep, HRV and workouts on this phone. Nothing is sent anywhere.</string>
+    <string name="ai_coach_consent_off">Off: the coach answers generally and reads none of your data.</string>
+    <string name="ai_coach_use">Use Gemma</string>
+    <string name="ai_coach_accuracy">Gemma is much smaller than the paid models. Its answers are simpler and can be wrong, so check anything that matters.</string>
+    <string name="ai_coach_thinking">Thinking on your phone. The first answer can take a minute.</string>
+    <string name="ai_coach_privacy">Answered by Gemma on this phone; nothing is sent. Less accurate than a paid model, so check anything that matters.</string>
+    <string name="ai_coach_brief_failed">No brief this time. Check that Gemma is ready and that the Coach may read your data.</string>
+    <string name="ai_open_helper">Open the helper</string>
+    <string name="ai_check_again">Check again</string>
+    <string name="ai_gemma_license">Gemma 4 licence</string>
+
+    <string name="ai_local_title">Local server</string>
+    <string name="ai_local_about">Ollama, LM Studio or another OpenAI-compatible server on your own computer, reached over home Wi-Fi or Tailscale. Addresses outside your own network are refused. For food photos, pick a model that reads images.</string>
+    <string name="ai_local_url">Address</string>
+    <string name="ai_local_url_hint">192.168.1.20:11434</string>
+    <string name="ai_local_model">Model</string>
+    <string name="ai_local_models">Models on the server: tap one to use it.</string>
+    <string name="ai_local_no_models">Connected, but the server lists no models.</string>
+    <string name="ai_local_bad_url">That is not an address.</string>
+
+    <string name="ai_claude_title">Claude (your API key)</string>
+    <string name="ai_claude_about">Tasks set to Claude send the photo or the week\'s data to Anthropic, billed to your own API account. Your key is sealed with the Android Keystore and only ever sent to Anthropic.</string>
+    <string name="ai_claude_fallback">If Claude\'s safety check declines a request, Anthropic retries it on the model it recommends, in the same request (refusal fallback).</string>
+    <string name="ai_claude_key">API key</string>
+    <string name="ai_claude_key_saved">A key is saved.</string>
+    <string name="ai_claude_model">Model</string>
+    <string name="ai_save">Save</string>
+    <string name="ai_save_key">Save key</string>
+    <string name="ai_remove_key">Remove key</string>
+    <string name="ai_test">Test</string>
+    <string name="ai_testing">Testing…</string>
+    <string name="ai_test_ok">Works.</string>
+
+    <!-- Why there is no answer (AiFailure). -->
+    <string name="ai_fail_off">No AI is chosen for this. Choose one in More, AI.</string>
+    <string name="ai_fail_not_set_up">The chosen AI is not set up yet. Finish it in More, AI.</string>
+    <string name="ai_fail_not_supported">The on-device model does not do this. Choose another provider in More, AI.</string>
+    <string name="ai_fail_no_helper">The Fitness AI helper app is not installed.</string>
+    <string name="ai_fail_helper_untrusted">The helper is not signed like this app, so nothing was sent to it.</string>
+    <string name="ai_fail_helper_version">This app and the helper do not match. Update both.</string>
+    <string name="ai_fail_no_model">The helper has no model yet. Open it to download the model.</string>
+    <string name="ai_fail_model_downloading">The model is still downloading in the helper.</string>
+    <string name="ai_fail_old_android">On-device AI needs Android 10 or newer.</string>
+    <string name="ai_fail_no_network">Could not reach it. Check the connection and the address.</string>
+    <string name="ai_fail_not_local">That address is not on your own network or Tailscale, so nothing was sent.</string>
+    <string name="ai_fail_bad_key">The key was refused.</string>
+    <string name="ai_fail_bad_model">That model was not found.</string>
+    <string name="ai_fail_rate_limited">Too many requests, or the account\'s spending limit is reached. Try again later.</string>
+    <string name="ai_fail_overloaded">The service is busy. Try again in a moment.</string>
+    <string name="ai_fail_refused">The AI declined this request.</string>
+    <string name="ai_fail_cut_off">The answer was cut off. Try again.</string>
+    <string name="ai_fail_bad_reply">The answer could not be read. Try again.</string>
+    <string name="ai_fail_timeout">No answer in time. Try again.</string>
+    <string name="ai_fail_failed">Something went wrong. Try again.</string>
+    <string name="ai_fail_detail">%1$s (%2$s)</string>
+
+    <string name="ai_copy">Copy for Claude</string>
+    <string name="ai_copied">Copied. Paste it into the Claude app.</string>
+    <string name="ai_suggestion_note">AI suggestion. Check it before you act on it.</string>
+</resources>

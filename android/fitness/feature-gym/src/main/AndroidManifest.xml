@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fitness gym module. The rest timer's notifications and exact alarm use permissions NOOP's own manifest
+  already declares (POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, USE_EXACT_ALARM, VIBRATE), so none are added
+  here (docs/DECISIONS.md, D-020).
+
+  The photo provider lets the camera app write one progress photo into the app's private photo folder
+  (D-041). It is not exported, and the camera's own permission comes from the food module's manifest.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="fitness.gym.ui.RestOverReceiver"
+            android:exported="false" />
+        <provider
+            android:name="fitness.gym.ui.ProgressPhotoProvider"
+            android:authorities="${applicationId}.fitness.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/fitness_progress_photo_paths" />
+        </provider>
+    </application>
+</manifest>

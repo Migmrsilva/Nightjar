@@ -559,7 +559,7 @@
     <string name="l10n_onboarding_screen_dark_ae1ef014">Oscuro</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_06356290">Velocidad máxima estimada · %1$s bpm</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_622da889">Tasa máxima estimada de corazón %1$s bpm</string>
-    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">Cada latido, cada noche, cada día, entrelazados en una imagen serena de ti. Bienvenido a NOOP.</string>
+    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">Cada latido, cada noche, cada día, entrelazados en una imagen serena de ti. Bienvenido a Nightjar.</string>
     <string name="l10n_onboarding_screen_find_your_strap_fe460461">Encuentra tu pulsera</string>
     <string name="l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d">Health Connect no está disponible en este dispositivo.</string>
     <string name="l10n_onboarding_screen_height_3f608b49">Altura</string>
@@ -583,7 +583,7 @@
     <string name="l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783">Esto puede funcionar mientras termina la configuración</string>
     <string name="l10n_onboarding_screen_watch_your_heart_live_8c9c1267">Mira tu corazón, en vivo</string>
     <string name="l10n_onboarding_screen_weight_69c0b815">Peso</string>
-    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Qué hace NOOP</string>
+    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Qué hace Nightjar</string>
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">Qué esperar</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">Estás conectado.</string>
     <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Tu hilo empieza aquí.</string>
@@ -1579,7 +1579,7 @@
     <string name="today_load_ratio">carga %1$s</string>
 
     <!-- #453 base-catalog locale completion -->
-    <string name="app_name">NOOP</string>
+    <string name="app_name">Nightjar</string>
     <string name="widget_description">Hoy \'s Descanso, carga y esfuerzo, con frecuencia cardíaca viva y batería de correa a un vistazo.</string>
     <string name="widget_compact_name">NOOP Compacto</string>
     <string name="widget_compact_description">Resto compacto, carga y effort widget, con frecuencia cardíaca viva y batería de correa.</string>
@@ -1893,7 +1893,7 @@
     <string name="onboarding_cta_begin">Empezar</string>
     <string name="onboarding_cta_continue">Continuar</string>
     <string name="onboarding_cta_save_continue">Guardar y continuar</string>
-    <string name="onboarding_cta_enter">Entrar en NOOP</string>
+    <string name="onboarding_cta_enter">Entrar en Nightjar</string>
     <string name="onboarding_three_promises">Tres promesas discretas.</string>
     <string name="onboarding_recovery_body">Un anillo sereno combina la VFC, la frecuencia cardíaca en reposo y el sueño en una sola lectura para saber si conviene esforzarte o descansar.</string>
     <string name="onboarding_live_hr_body">Conecta un WHOOP, una banda de frecuencia cardíaca o una máquina de gimnasio y observa cada latido en tiempo real, con zonas adaptadas a tu perfil. ¿Ya tienes un historial en otro servicio? Impórtalo desde WHOOP, Apple Health, Oura, Fitbit o Garmin.</string>

@@ -308,4 +308,13 @@ dependencies {
     // --- Compose tooling (debug-only) ---
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // FORK: fitness modules (docs/FORK_CHANGES.md, FC-002).
+    implementation(project(":core-daylog"))
+    implementation(project(":bridge-noop"))
+    implementation(project(":feature-gym"))
+    implementation(project(":feature-food"))
+    implementation(project(":feature-insights"))
+    implementation(project(":core-ai"))
+    implementation(project(":feature-backup"))
 }

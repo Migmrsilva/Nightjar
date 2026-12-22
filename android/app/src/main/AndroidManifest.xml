@@ -319,6 +319,43 @@
                 android:resource="@xml/stress_widget_info" />
         </receiver>
 
+        <!-- FORK: Sleep, Steps and Vitals widgets (docs/FORK_CHANGES.md, FC-013). They read the store when drawn. -->
+        <receiver
+            android:name="com.noop.widget.SleepWidgetReceiver"
+            android:exported="true"
+            android:label="@string/aura_widget_sleep">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/aura_sleep_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.noop.widget.StepsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/aura_widget_steps">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/aura_steps_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.noop.widget.VitalsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/aura_widget_vitals">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/aura_vitals_widget_info" />
+        </receiver>
+
         <!-- K10: Coach brief home-screen widget. Shows the stored morning brief (generated on a
              schedule by CoachBriefScheduler, K5) — never live-networked. Tap → opens the app. -->
         <receiver

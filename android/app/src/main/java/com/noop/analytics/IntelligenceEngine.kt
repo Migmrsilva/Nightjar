@@ -2116,6 +2116,8 @@ object IntelligenceEngine {
         persistStepsCalibration: (StepsEstimateEngine.Calibration) -> Unit,
         stepsTraceSink: ((String) -> Unit)?,
     ) {
+        // FORK: the ages read six months and count training (docs/FORK_CHANGES.md, FC-014).
+        val longAges = com.noop.fork.LongAges.weekly(repo, profile, importedDeviceId, newestDay)
         // #1538: the pass after the day loop was never measured — the cost line brackets the day loop and is
         // emitted the moment it returns, so the steps calibration re-folding sixty days of gravity every pass
         // sat outside every number the pass printed. This brackets the two phases inside THIS helper; see
@@ -2134,7 +2136,7 @@ object IntelligenceEngine {
         for (d in faPriorDaily) faGateByDay[d.day] = d
         for (d in dailies) faGateByDay[d.day] = d
         val faGate7 = faGateByDay.values.sortedBy { it.day }.takeLast(7)
-        val faPts = fitnessAgeRows(faGate7, profile, computedId, saturdayKeyOnOrBefore(newestDay))
+        val faPts = com.noop.fork.LongAges.over(fitnessAgeRows(faGate7, profile, computedId, saturdayKeyOnOrBefore(newestDay)), longAges)
         // Strap-log proof: the RHR-night count the engine sees for the gate , should equal the "N of last 7
         // nights" the readiness card shows; `computed` says whether the value was (re)written this pass.
         diag("fitnessAge gate day=$newestDay rhrNights=${faGate7.mapNotNull { it.restingHr }.size} activityDays=${faGate7.mapNotNull { it.strain }.size} computed=${faPts.isNotEmpty()}")
@@ -2160,12 +2162,13 @@ object IntelligenceEngine {
             rmssd = if (vHRVs.isEmpty()) null else medianOfDoubles(vHRVs),
             rmssdNorm = VitalityEngine.rmssdNorm(profile.age),
             steps = if (vSteps.isEmpty()) null else vSteps.average())
-        VitalityEngine.compute(vInputs)?.let { vRes ->
+        if (longAges.none { it.key == "body_age" }) VitalityEngine.compute(vInputs)?.let { vRes ->
             val satKey = saturdayKeyOnOrBefore(newestDay)
             repo.upsertMetricSeries(listOf(
                 MetricSeriesRow(deviceId = computedId, day = satKey, key = "vitality", value = vRes.vitality),
                 MetricSeriesRow(deviceId = computedId, day = satKey, key = "body_age", value = vRes.bodyAge)))
         }
+        if (longAges.isNotEmpty()) repo.upsertMetricSeries(longAges)
 
         postLoop.mark("weekly")
         // ── Steps ESTIMATE (WHOOP 4.0) , DAILY, keyed to each strap-only day ──
@@ -2774,14 +2777,17 @@ object IntelligenceEngine {
         val oldestDay = AnalyticsEngine.dayString(nowLocalMidnight - (maxDays - 1) * SECONDS_PER_DAY, tzOffsetSeconds)
         val gate7 = repo.daysMerged(importedDeviceId)
             .filter { it.day in oldestDay..newestDay }.sortedBy { it.day }.takeLast(7)
-        val rows = fitnessAgeRows(gate7, profile, computedId, saturdayKeyOnOrBefore(newestDay))
+        // FORK: the same six-month values as the recompute pass (FC-014).
+        val longAges = com.noop.fork.LongAges.weekly(repo, profile, importedDeviceId, newestDay)
+        val rows = com.noop.fork.LongAges.over(fitnessAgeRows(gate7, profile, computedId, saturdayKeyOnOrBefore(newestDay)), longAges)
+        if (longAges.isNotEmpty()) repo.upsertMetricSeries(longAges)
         if (rows.isNotEmpty()) {
             repo.upsertMetricSeriesWithProvenance(
                 rows = rows,
                 provenance = vo2MaxProvenance(rows, profile.waistCm, computedId),
             )
         }
-        return rows.isNotEmpty()
+        return rows.isNotEmpty() || longAges.isNotEmpty()
     }
 
     /**

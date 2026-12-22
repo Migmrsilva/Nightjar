@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fitness food module. The barcode scanner reads the camera on the phone and keeps no picture
+  (docs/DECISIONS.md, D-032). The camera is optional: without one, barcodes are typed in.
+  Network use (Open Food Facts) relies on the INTERNET permission NOOP already declares.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+</manifest>

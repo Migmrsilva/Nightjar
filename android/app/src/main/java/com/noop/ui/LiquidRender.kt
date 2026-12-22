@@ -42,7 +42,10 @@ object LiquidRender {
 
     // Structural near-blacks (ported as-is from the Swift renderer's literal rgba wells).
     private val wellInk = Color(red = 10f / 255f, green = 11f / 255f, blue = 16f / 255f, alpha = 0.55f)
-    private val tubeTrack = Color(red = 14f / 255f, green = 14f / 255f, blue = 18f / 255f, alpha = 1f)
+    private val tubeTrackDark = Color(red = 14f / 255f, green = 14f / 255f, blue = 18f / 255f, alpha = 1f)
+
+    // FORK: the track follows the theme; near-black read as a filled bar on a white card (FC-013).
+    private val tubeTrack: Color get() = if (Palette.isLight) Palette.surfaceInset else tubeTrackDark
 
     // Colour helpers on `tint` (mirror LiquidCore.swift's liquidDarker / liquidMix). These operate
     // on the passed-in tint colour, not on any physics — kept here so the renderer is self-contained.

@@ -43,27 +43,29 @@ import java.util.Date
 class CoachBriefGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val prefs = context.getSharedPreferences("noop_widget", Context.MODE_PRIVATE)
-        val briefText = prefs.getString("coachBriefText", null)
-        val briefDateMs = prefs.getLong("coachBriefDateMs", 0L)
-        val dark = WidgetTheme.isDark(context)
-        provideContent { CoachBriefWidgetContent(briefText, briefDateMs, dark) }
+        provideContent { // FORK: read while drawing (FC-013).
+            val (brief, dark) = liveWidget {
+                val prefs = context.getSharedPreferences("noop_widget", Context.MODE_PRIVATE)
+                (prefs.getString("coachBriefText", null) to prefs.getLong("coachBriefDateMs", 0L)) to WidgetTheme.isDark(context)
+            }
+            CoachBriefWidgetContent(brief.first, brief.second, dark)
+        }
     }
 }
 
 @Composable
 private fun CoachBriefWidgetContent(briefText: String?, briefDateMs: Long, dark: Boolean) {
     val context = LocalContext.current
-    val surface = ColorProvider(if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA))
-    val textPrimary = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-    val textSecondary = ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
-    val accent = ColorProvider(if (dark) Color(0xFFE8B84B) else Color(0xFFB07D17))
+    val surface = ColorProvider(WidgetColors.surface(dark))
+    val textPrimary = ColorProvider(WidgetColors.text(dark))
+    val textSecondary = ColorProvider(WidgetColors.soft(dark))
+    val accent = ColorProvider(WidgetColors.tokens(dark).accent)
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(surface)
-            .cornerRadius(16.dp)
+            .cornerRadius(24.dp)
             .clickable(actionStartActivity<MainActivity>())
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.Start,

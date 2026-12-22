@@ -296,7 +296,7 @@ object AppearancePrefs {
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     /** Live appearance mode read by NoopTheme; defaults to System until [load] runs. */
-    var mode by mutableStateOf(AppearanceMode.SYSTEM)
+    var mode by mutableStateOf(AppearanceMode.DARK) // FORK: dark unless chosen otherwise (FC-013).
         private set
 
     /**
@@ -309,7 +309,7 @@ object AppearancePrefs {
         private set
 
     fun load(ctx: Context) {
-        mode = AppearanceMode.fromStorage(prefs(ctx).getString(KEY, AppearanceMode.SYSTEM.storageValue))
+        mode = AppearanceMode.fromStorage(prefs(ctx).getString(KEY, AppearanceMode.DARK.storageValue))
         gaugeNumerals = GaugeNumeralStyle.fromStorage(
             prefs(ctx).getString(GAUGE_KEY, GaugeNumeralStyle.BOLD.storageValue))
     }
@@ -322,12 +322,14 @@ object AppearancePrefs {
     fun set(ctx: Context, value: AppearanceMode) {
         mode = value
         prefs(ctx).edit().putString(KEY, value.storageValue).apply()
+        com.noop.widget.AuraWidgets.restyle(ctx) // FORK: the home screen follows (FC-013).
     }
 }
 
 /** The user's CHROME accent colour (buttons/links/selection/focus). Chrome only — the recovery/strain/
  *  sleep DATA colour worlds are never themed by this. Twin of macOS `AccentColor` (StrandDesign). */
 enum class AccentColor(val storageValue: String, val label: String) {
+    AURA("aura", "Sky blue"), // FORK: the Aura palette's blue, the fork's default (docs/FORK_CHANGES.md, FC-013).
     MINT("mint", "Mint"),
     WHOOP_BLUE("whoopBlue", "WHOOP Blue"),
     CUSTOM("custom", "Custom");
@@ -369,13 +371,13 @@ object AccentPrefs {
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     /** Live accent choice + custom hex read by the Palette accent getters; defaults until [load] runs. */
-    var color by mutableStateOf(AccentColor.MINT)
+    var color by mutableStateOf(AccentColor.AURA)
         private set
     var customHex by mutableStateOf(AccentColor.DEFAULT_CUSTOM_HEX)
         private set
 
     fun load(ctx: Context) {
-        color = AccentColor.fromStorage(prefs(ctx).getString(KEY_COLOR, AccentColor.MINT.storageValue))
+        color = AccentColor.fromStorage(prefs(ctx).getString(KEY_COLOR, AccentColor.AURA.storageValue))
         customHex = prefs(ctx).getString(KEY_CUSTOM, AccentColor.DEFAULT_CUSTOM_HEX)
             ?: AccentColor.DEFAULT_CUSTOM_HEX
     }
@@ -403,6 +405,7 @@ enum class ThemePreset(
     val backdrop: Boolean,
     val cardOpacity: Int,       // percent, 100 = solid
 ) {
+    AURA("aura", "Midnight glow", AccentColor.AURA, ChartStyle.TITANIUM, true, 100), // FORK: FC-013.
     MINT("mint", "Mint", AccentColor.MINT, ChartStyle.TITANIUM, true, 100),
     OCEAN("ocean", "Ocean", AccentColor.WHOOP_BLUE, ChartStyle.TITANIUM, true, 100),
     CLASSIC("classic", "Classic", AccentColor.WHOOP_BLUE, ChartStyle.CLASSIC, true, 100),

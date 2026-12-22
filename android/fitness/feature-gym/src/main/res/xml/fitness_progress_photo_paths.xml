@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Progress photos (docs/DECISIONS.md, D-041): only the app-private photo folder is reachable, one file at a time. -->
+<paths>
+    <files-path name="progress_photos" path="progress_photos/" />
+</paths>

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BugReport
@@ -43,7 +45,14 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Hexagon
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.ViewTimeline
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
@@ -200,6 +209,24 @@ internal enum class Destination(
     ),
     TestCentre("test_centre", R.string.nav_test_centre, Icons.Filled.BugReport),
     GroundTruthCollector("ground_truth_collector", R.string.ground_truth_title, Icons.Filled.Sensors),
+    // FORK: fitness strap debug screen (docs/FORK_CHANGES.md, FC-005).
+    FitnessDebug("fitness_debug", fitness.insights.R.string.fitness_debug_title, Icons.Filled.BugReport),
+    // FORK: the fitness Train tab, gym logging (docs/FORK_CHANGES.md, FC-005).
+    FitnessTrain("fitness_train", fitness.gym.R.string.gym_train_title, Icons.Filled.FitnessCenter),
+    // FORK: fitness insights, training against recovery (docs/FORK_CHANGES.md, FC-005).
+    FitnessInsights("fitness_insights", fitness.insights.R.string.fitness_insights_title, Icons.Filled.Insights),
+    // FORK: the fitness Meals tab, food logging (docs/FORK_CHANGES.md, FC-005).
+    FitnessMeals("fitness_meals", fitness.food.R.string.food_title, Icons.Filled.Restaurant),
+    // FORK: optional AI providers for the fitness features (docs/FORK_CHANGES.md, FC-005; D-046).
+    FitnessAi("fitness_ai", fitness.ai.R.string.ai_title, Icons.Filled.SmartToy),
+    // FORK: the fitness data in one file, saved and restored (docs/FORK_CHANGES.md, FC-005; D-057).
+    FitnessBackup("fitness_backup", fitness.backup.R.string.backup_title, Icons.Filled.Backup),
+    // FORK: the Aura pages (docs/FORK_CHANGES.md, FC-013; D-061).
+    AuraTimeline("aura_timeline", fitness.ui.R.string.aura_timeline, Icons.Filled.ViewTimeline),
+    AuraGoals("aura_goals", fitness.ui.R.string.aura_goals_title, Icons.Filled.EmojiEvents),
+    AuraAge("aura_age", fitness.ui.R.string.aura_age_title, Icons.Filled.Eco),
+    AuraMap("aura_map", fitness.ui.R.string.aura_map_title, Icons.Filled.Map),
+    AuraStacks("aura_stacks", fitness.ui.R.string.aura_stacks_title, Icons.Filled.Medication),
 
     // The "More" tab: its own navigated page (mirroring the iOS More tab) that hosts the full
     // grouped destination list. It is NOT itself in any [DrawerGroup] — it's the door to them.
@@ -232,8 +259,13 @@ internal data class DrawerGroup(
 // Mirrors the iOS RootTabView `moreTab` grouping + order one-for-one. Today / Trends / Sleep / Coach
 // are NOT listed (they're bottom-bar tabs, exactly as on iOS). Android-only screens (Vital Signs, Wake
 // Window, Notifications, Devices) are slotted into the matching iOS group.
+// FORK: the fork's bar is Today, Train, Meals, Sleep, so Trends and Coach are listed here instead, first in
+// Insights (docs/FORK_CHANGES.md, FC-005; docs/DECISIONS.md, D-033).
 internal val drawerGroups: List<DrawerGroup> = listOf(
+    // FORK: the fitness group, first on the More page (docs/FORK_CHANGES.md, FC-005).
+    DrawerGroup("Fitness", fitness.ui.R.string.fitness_more_group, listOf(Destination.AuraTimeline, Destination.AuraGoals, Destination.AuraAge, Destination.AuraMap, Destination.AuraStacks, Destination.FitnessInsights, Destination.FitnessAi, Destination.FitnessBackup), defaultExpanded = true),
     DrawerGroup("Insights", R.string.more_group_insights, listOf(
+        Destination.Trends, Destination.Coach, // FORK: D-033, moved off the bar.
         // Coach is a bottom-bar tab now and is deliberately absent here, matching iOS: "K3: Coach
         // promoted to a top-level tab — no longer listed under More." Leaving it would have put the
         // same destination in two places at once, which is the duplication the note above says this
@@ -253,6 +285,7 @@ internal val drawerGroups: List<DrawerGroup> = listOf(
     DrawerGroup("App", R.string.more_group_app, listOf(
         Destination.Automations, Destination.SmartAlarm, Destination.Notifications,
         Destination.TestCentre, Destination.PowerSaving, Destination.Settings,
+        Destination.FitnessDebug, // FORK: docs/FORK_CHANGES.md, FC-005.
     ), defaultExpanded = false),
 )
 
@@ -585,7 +618,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     GlassBottomBar(
                         current = current,
                         onTabSelected = { dest ->
-                            if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
+                            if (dest.route != currentRoute) nav.openTab(dest.route) // FORK: FC-013.
                         },
                     )
                 }
@@ -649,6 +682,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         // Every metric/vital card opens its OWN focused detail trend (vital_detail/<key>),
                         // not the shared Health hub (2026-07-03). Mirrors the iOS liquidCard metricDetail.
                         onOpenMetric = { key -> nav.navigate("vital_detail/$key") },
+                        onOpenTimeline = { nav.navigate(Destination.AuraTimeline.route) }, // FORK: FC-013.
                         // A blank, uncalibrated WHOOP 4.0 Steps tile opens the same calibration screen as
                         // Settings. A normal push returns Back to Today (#1515).
                         onOpenStepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
@@ -670,6 +704,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         // #627: the journal-reminder card opens the journal (hosted in Insights), same
                         // destination the Sleep screen's morning sheet uses.
                         onOpenJournal = { nav.navigateTopLevel(Destination.Insights.route) },
+                        onOpenBreathe = { nav.navigate(Destination.Breathe.route) },   // FORK: the orb (FC-013)
                     )
                 }
                 composable(Destination.Live.route) {
@@ -775,6 +810,12 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                         onOpenBackupSync = { nav.navigate(Destination.BackupSync.route) },
                         onOpenSelfHostedPush = { nav.navigate(Destination.SelfHostedPush.route) },
                         onOpenStepsCalibration = { nav.navigate(Destination.StepsCalibration.route) },
+                        // FORK: pages the Settings search can open (FC-013).
+                        searchPages = drawerGroups.flatMap { group ->
+                            group.items.filter { it != Destination.Settings }.map { d ->
+                                com.noop.ui.aura.SearchPage(d.icon, stringResource(d.titleRes), stringResource(group.headerRes)) { nav.navigate(d.route) }
+                            }
+                        },
                     )
                 }
                 composable(Destination.StepsCalibration.route) {
@@ -797,6 +838,31 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     })
                 }
                 composable(Destination.GroundTruthCollector.route) { GroundTruthCollectorScreen(viewModel) }
+                // FORK: fitness routes (docs/FORK_CHANGES.md, FC-005).
+                composable(Destination.FitnessDebug.route) { com.noop.fork.FitnessDebugRoute() }
+                // FORK: the Aura pages (FC-013).
+                composable(Destination.AuraTimeline.route) {
+                    com.noop.ui.aura.AuraTimelineScreen(
+                        viewModel,
+                        onBack = { nav.popBackStack() },
+                        onAdd = { showQuickActions = true },
+                        onOpenMeals = { nav.navigateTopLevel(Destination.FitnessMeals.route) },
+                        onOpenStacks = { nav.navigate(Destination.AuraStacks.route) },
+                    )
+                }
+                composable(Destination.AuraGoals.route) { com.noop.ui.aura.AuraGoalsScreen(viewModel, onBack = { nav.popBackStack() }) }
+                composable(Destination.AuraAge.route) { com.noop.ui.aura.AuraAgeScreen(viewModel, onBack = { nav.popBackStack() }) }
+                composable(Destination.AuraMap.route) { com.noop.ui.aura.AuraMapScreen(viewModel, onBack = { nav.popBackStack() }) }
+                composable(Destination.AuraStacks.route) { com.noop.ui.aura.AuraStacksScreen(viewModel, onBack = { nav.popBackStack() }) }
+                composable(Destination.FitnessTrain.route) { com.noop.fork.FitnessTrainRoute(viewModel, onOpen = { nav.navigate(it) }) }
+                composable(Destination.FitnessInsights.route) { com.noop.fork.FitnessInsightsRoute() }
+                composable(Destination.FitnessMeals.route) {
+                    com.noop.fork.FitnessMealsRoute(viewModel, onOpenHydration = { nav.navigate(Destination.Hydration.route) })
+                }
+                composable(Destination.FitnessAi.route) { com.noop.fork.FitnessAiRoute() }
+                composable(Destination.FitnessBackup.route) {
+                    com.noop.fork.FitnessBackupRoute(onOpenStrapBackup = { nav.navigate(Destination.BackupSync.route) })
+                }
                 // The "More" page — the iOS More tab's twin: a navigated ScreenScaffold page hosting the
                 // full grouped destination list (was a pull-up sheet). A row pushes its destination so
                 // Android Back returns to More instead of skipping straight to Today.
@@ -814,65 +880,30 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 containerColor = Palette.surfaceRaised,
                 contentColor = Palette.textPrimary,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                        .padding(bottom = 24.dp),
-                ) {
-                    Overline(
-                        "Quick actions",
-                        modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 6.dp),
-                        color = Palette.textTertiary,
-                    )
-                    // Updates inbox — relocated here off the Today header (the liquid Today header mirrors iOS,
-                    // which has no notifications bell). The feature is fully intact and one tap away: this row
-                    // opens the same inbox sheet, showing the unread count as a trailing badge.
-                    NavigationDrawerItem(
-                        selected = false,
-                        onClick = {
-                            showQuickActions = false
-                            showUpdatesInbox = true
-                        },
-                        icon = { Icon(Icons.Filled.Notifications, contentDescription = null) },
-                        label = { Text(uiString(R.string.l10n_app_root_updates_c76d1807), style = NoopType.body) },
-                        badge = {
-                            val unread = updateStore.unreadCount
-                            if (unread > 0) {
-                                Text(
-                                    if (unread > 99) "99+" else unread.toString(),
-                                    style = NoopType.captionNumber,
-                                    color = Palette.statusCritical,
-                                )
-                            }
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(
-                            unselectedContainerColor = Palette.surfaceRaised,
-                            unselectedIconColor = Palette.accent,
-                            unselectedTextColor = Palette.textPrimary,
-                        ),
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-                    )
-                    quickActions.forEach { action ->
-                        NavigationDrawerItem(
-                            selected = false,
-                            onClick = {
-                                showQuickActions = false
-                                if (action.route != currentRoute) {
-                                    nav.navigateTopLevel(action.route)
-                                }
-                            },
-                            icon = { Icon(action.icon, contentDescription = null) },
-                            label = { Text(stringResource(action.titleRes), style = NoopType.body) },
-                            colors = NavigationDrawerItemDefaults.colors(
-                                unselectedContainerColor = Palette.surfaceRaised,
-                                unselectedIconColor = Palette.accent,
-                                unselectedTextColor = Palette.textPrimary,
-                            ),
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-                        )
-                    }
+                // FORK: the Aura Add sheet in place of the list of rows; every row is still there as a chip
+                // (docs/FORK_CHANGES.md, FC-013).
+                val open: (String) -> Unit = { route ->
+                    showQuickActions = false
+                    if (route != currentRoute) nav.navigateTopLevel(route)
                 }
+                com.noop.ui.aura.AuraAddSheet(
+                    viewModel = viewModel,
+                    shortcuts = quickActions.map { action ->
+                        com.noop.ui.aura.AddShortcut(action.icon, stringResource(action.titleRes)) { open(action.route) }
+                    } + com.noop.ui.aura.AddShortcut(
+                        Icons.Filled.Notifications,
+                        updateStore.unreadCount.let { n -> if (n > 0) stringResource(fitness.ui.R.string.aura_updates, if (n > 99) "99+" else "$n") else stringResource(R.string.l10n_app_root_updates_c76d1807) },
+                    ) {
+                        showQuickActions = false
+                        showUpdatesInbox = true
+                    },
+                    onClose = { showQuickActions = false },
+                    onOpenTimeline = {
+                        showQuickActions = false
+                        nav.navigate(Destination.AuraTimeline.route) { launchSingleTop = true }
+                    },
+                    onOpenMeals = { open(Destination.FitnessMeals.route) },
+                )
             }
         }
 
@@ -941,7 +972,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         if (BottomBarStyleStore.overlay && barPresent) GlassBottomBar(
             current = current,
             onTabSelected = { dest ->
-                if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
+                if (dest.route != currentRoute) nav.openTab(dest.route) // FORK: FC-013.
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -1019,9 +1050,11 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
                 if (isOpen) {
                     NoopCard(padding = 0.dp) {
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            group.items.forEachIndexed { i, dest ->
+                            // FORK: Coach is listed here now (D-033); its master switch hides it, as it hid the tab.
+                            val items = moreItemsFor(group, BottomBarStyleStore.coachEnabled)
+                            items.forEachIndexed { i, dest ->
                                 MoreRow(dest = dest, onClick = { onNavigate(dest.route) })
-                                if (i < group.items.lastIndex) {
+                                if (i < items.lastIndex) {
                                     HorizontalDivider(
                                         color = Palette.hairline,
                                         modifier = Modifier.padding(start = 50.dp),
@@ -1037,12 +1070,12 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
 }
 
 /** A tappable group header for the More page (S2): the same UPPERCASE [Overline] label as before, now
- *  with a trailing chevron that rotates between open (0deg) and closed (-90deg), mirroring the iOS
+ *  with a trailing chevron that rotates between closed (0deg, pointing right) and open (90deg, down), mirroring the iOS
  *  collapsible More sections. Tapping toggles the group; the whole row is the tap target. */
 @Composable
 private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
     val rotation by animateFloatAsState(
-        targetValue = if (expanded) 0f else -90f,
+        targetValue = if (expanded) 90f else 0f, // FORK: the icon points right, so open means a quarter turn down (FC-013).
         animationSpec = tween(durationMillis = 240, easing = NavEasing),
         label = uiString(R.string.l10n_app_root_moregroupchevron_b2b36ec6),
     )
@@ -1077,11 +1110,11 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(dest.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
+        com.noop.ui.aura.AuraIconTile(dest.icon, com.noop.ui.aura.AuraColors.tileNeutral, size = 36.dp, iconTint = Palette.accent) // FORK: FC-013.
+        Spacer(Modifier.width(13.dp))
         Text(stringResource(dest.titleRes), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Icon(
             Icons.Filled.ChevronRight,
@@ -1106,11 +1139,13 @@ private fun MoreRow(dest: Destination, onClick: () -> Unit) {
 internal data class BarTab(val dest: Destination, val icon: ImageVector, @StringRes val labelRes: Int)
 
 /** The nav slots in iOS order: Today · Trends · Sleep · Coach · More.
- *  More is special-cased (it opens the sheet rather than a route), so it is appended at the call site. */
+ *  More is special-cased (it opens the sheet rather than a route), so it is appended at the call site.
+ *  FORK: the fork's bar is Today · Train · Meals · Sleep · More; Trends and Coach are on the More page
+ *  (docs/FORK_CHANGES.md, FC-005; docs/DECISIONS.md, D-033). */
 internal val barLeadingTabs = listOf(
     BarTab(Destination.Today, Icons.Outlined.GridView, R.string.nav_today),
-    // chart.line.uptrend.xyaxis on iOS — the rising-trend glyph, not a flat bar chart.
-    BarTab(Destination.Trends, Icons.AutoMirrored.Filled.TrendingUp, R.string.nav_trends),
+    BarTab(Destination.FitnessTrain, Icons.Filled.FitnessCenter, fitness.gym.R.string.gym_train_title),
+    BarTab(Destination.FitnessMeals, Icons.Filled.Restaurant, fitness.food.R.string.food_title),
 )
 /**
  * The trailing tabs, as shipped. [barTrailingTabsFor] is what the bar actually draws: Coach is
@@ -1118,11 +1153,7 @@ internal val barLeadingTabs = listOf(
  */
 internal val barTrailingTabs = listOf(
     BarTab(Destination.Sleep, Icons.Filled.Bedtime, R.string.nav_sleep),
-    // #2218: Coach was promoted to a top-level tab on iOS and this side did not follow, so it sat in
-    // the More list while the comment above claimed the two bars matched. AutoAwesome is the sparkles
-    // glyph iOS uses, and the same one the More row already shows, so the entry a wearer has learned
-    // keeps its face when it moves up.
-    BarTab(Destination.Coach, Icons.Filled.AutoAwesome, R.string.nav_coach),
+    // FORK: Coach (#2218's tab) is on the More page in the fork, D-033.
 )
 
 /**
@@ -1134,6 +1165,10 @@ internal val barTrailingTabs = listOf(
  */
 internal fun barTrailingTabsFor(coachEnabled: Boolean): List<BarTab> =
     if (coachEnabled) barTrailingTabs else barTrailingTabs.filterNot { it.dest == Destination.Coach }
+
+/** FORK: a More group's rows for a given Coach setting; Coach moved here from the bar (D-033). */
+internal fun moreItemsFor(group: DrawerGroup, coachEnabled: Boolean): List<Destination> =
+    if (coachEnabled) group.items else group.items.filterNot { it == Destination.Coach }
 
 @Composable
 private fun GlassBottomBar(
@@ -1149,12 +1184,14 @@ private fun GlassBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            // FORK: the page fades out under the bar, so text behind the glass never competes with the tabs (FC-013).
+            .background(Brush.verticalGradient(0f to Color.Transparent, 0.34f to Palette.surfaceBase.copy(alpha = 0.92f), 1f to Palette.surfaceBase))
             // Clear the gesture-nav bar (home indicator) first, then add breathing room so the capsule
             // floats free of the bottom edge rather than jamming against it — iOS clears the home-indicator
             // safe area + 4pt; here navigationBarsPadding + 12dp gives the same lift.
             .navigationBarsPadding()
             .padding(horizontal = 22.dp)
-            .padding(top = 4.dp, bottom = Metrics.space12),
+            .padding(top = 18.dp, bottom = Metrics.space12), // FORK: 4 dp upstream; the rest is the fade's run-up (FC-013).
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -1164,14 +1201,21 @@ private fun GlassBottomBar(
             // low drop shadow reads as floating without a glow.
             // The glass alpha is the user's transparency step; 0.80 was the shipped constant and remains
             // the default (step 6), so an untouched install is unchanged.
-            color = Palette.surfaceRaised.copy(alpha = BottomBarStyleStore.barAlpha),
-            tonalElevation = 2.dp,
-            shadowElevation = 4.dp,
+            // FORK: a darker glass with a lit rim, and a pill behind the active tab (FC-013).
+            color = Palette.surfaceOverlay.copy(alpha = BottomBarStyleStore.barAlpha),
+            tonalElevation = 0.dp,
+            shadowElevation = 14.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 // Cap the width so the pill stays a centred floating island on tablets, not a full-bleed bar.
                 .widthIn(max = 480.dp)
-                .border(0.5.dp, Palette.hairline.copy(alpha = 0.6f), barShape),
+                .border(
+                    1.dp,
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Palette.textPrimary.copy(alpha = 0.16f), Palette.textPrimary.copy(alpha = 0.04f)),
+                    ),
+                    barShape,
+                ),
         ) {
             Row(
                 modifier = Modifier
@@ -1180,7 +1224,7 @@ private fun GlassBottomBar(
                     // targets grow with it, and `barHeight` is measured afterwards so screens keep
                     // clearing the bar at any size. A graphics scale would blur it and leave the hit
                     // areas behind.
-                    .padding(horizontal = 8.dp, vertical = 7.dp * BottomBarStyleStore.scale),
+                    .padding(horizontal = 6.dp, vertical = 6.dp * BottomBarStyleStore.scale),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -1235,13 +1279,14 @@ private fun BarSlot(
     val tint = if (active) Palette.accent else Palette.textSecondary
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(50))
+            .background(if (active) Palette.textPrimary.copy(alpha = 0.09f) else Color.Transparent)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .padding(vertical = 3.dp * BottomBarStyleStore.scale)
+            .padding(vertical = 6.dp * BottomBarStyleStore.scale)
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -1249,7 +1294,7 @@ private fun BarSlot(
         // Icon and label scale together with the padding above, so the slot grows as one piece rather
         // than a bigger box around the same small glyph.
         Icon(icon, contentDescription = null, tint = tint,
-             modifier = Modifier.size(Metrics.iconSmall * BottomBarStyleStore.scale))
+             modifier = Modifier.size(21.dp * BottomBarStyleStore.scale))
         Text(
             label,
             style = NoopType.footnote.copy(
@@ -1329,6 +1374,16 @@ internal fun BrandMark(size: Dp = 22.dp) {
         // Solid WHITE "on-device core" dot at the centre (green ring + white core — iOS parity, no gold).
         drawCircle(color = Color.White, radius = stroke * 0.62f, center = center)
     }
+}
+
+/**
+ * FORK: a tap on a tab goes to that tab's own page (docs/FORK_CHANGES.md, FC-013). [navigateTopLevel] alone saves the
+ * page opened from the tab and restores it at once, so on a reading or on Coach the lit tab did nothing. The start
+ * page lies under every other tab, so what is above it is kept for the return to that tab.
+ */
+private fun NavHostController.openTab(route: String) {
+    val start = route == graph.findStartDestination().route
+    if (!popBackStack(route, inclusive = false, saveState = start)) navigateTopLevel(route)
 }
 
 /** Navigate to a top-level destination with single-top + state save/restore. */

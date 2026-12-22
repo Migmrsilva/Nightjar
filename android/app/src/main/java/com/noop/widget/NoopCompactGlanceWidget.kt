@@ -44,9 +44,10 @@ import com.noop.ui.ClockPrefs
 class NoopCompactGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
-        val dark = WidgetTheme.isDark(context)
-        provideContent { CompactWidgetContent(snap, dark) }
+        provideContent { // FORK: read while drawing (FC-013).
+            val (snap, dark) = liveSnapshot(context)
+            CompactWidgetContent(snap, dark)
+        }
     }
 
     override fun onCompositionError(
@@ -63,22 +64,18 @@ class NoopCompactGlanceWidget : GlanceAppWidget() {
 }
 
 private fun compactWidgetSurface(dark: Boolean) =
-    ColorProvider(if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA))
+    ColorProvider(WidgetColors.surface(dark))
 private fun compactWidgetTextPrimary(dark: Boolean) =
-    ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
+    ColorProvider(WidgetColors.text(dark))
 private fun compactWidgetTextSecondary(dark: Boolean) =
-    ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+    ColorProvider(WidgetColors.soft(dark))
 
 private fun compactBandColor(recovery: Int, dark: Boolean): ColorProvider = ColorProvider(
-    when {
-        recovery >= 67 -> if (dark) Color(0xFFE8B84B) else Color(0xFFB07D17)
-        recovery >= 34 -> if (dark) Color(0xFFD98A3D) else Color(0xFFC2792E)
-        else -> if (dark) Color(0xFFE0662F) else Color(0xFFC84E1E)
-    },
+    WidgetColors.charge(recovery, dark), // FORK: the app's ramp (FC-013).
 )
 
 private fun compactEffortColor(dark: Boolean): ColorProvider =
-    ColorProvider(if (dark) Color(0xFF4FB6A8) else Color(0xFF2E7D74))
+    ColorProvider(WidgetColors.tokens(dark).effortColor)
 
 @Composable
 private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
@@ -89,7 +86,7 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(surface)
-            .cornerRadius(16.dp)
+            .cornerRadius(24.dp)
             .clickable(actionStartActivity<MainActivity>())
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -104,7 +101,7 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 label = uiString(R.string.l10n_noop_compact_glance_widget_rest_cbaaa181),
                 iconRes = R.drawable.ic_widget_rest,
                 pct = snap.restPct,
-                color = snap.restPct?.let { compactBandColor(it, dark) } ?: textSecondary,
+                color = snap.restPct?.let { restColor(dark) } ?: textSecondary,
                 modifier = GlanceModifier.defaultWeight(),
             )
             CompactScoreCell(
@@ -119,6 +116,7 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 iconRes = R.drawable.ic_widget_effort,
                 pct = snap.effortPct,
                 color = snap.effortPct?.let { compactEffortColor(dark) } ?: textSecondary,
+                shown = snap.effort?.let { com.noop.ui.UnitFormatter.effortDisplay(it, com.noop.ui.UnitPrefs.effortScale(androidx.glance.LocalContext.current)) },
                 modifier = GlanceModifier.defaultWeight(),
             )
         }
@@ -135,11 +133,12 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ?.let { "$hrLabel ${uiString(R.string.l10n_today_screen_value_bpm_8f3a90c3, it)}$liveSuffix" }
             ?: hrLabel
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = snap.heartRate?.let { "♥ $it" } ?: "♥ - ",
+            WidgetStat(
+                R.drawable.ic_stat_heart, WidgetColors.tokens(dark).metricRose,
+                text = snap.heartRate?.toString() ?: "–",
                 // Dim a carried-over reading so a stale HR can't masquerade as a live one.
-                style = TextStyle(color = if (snap.heartRateStale) textSecondary else textPrimary, fontSize = 13.sp),
-                modifier = GlanceModifier.semantics { contentDescription = hrDescription },
+                color = if (snap.heartRateStale) textSecondary else textPrimary,
+                description = hrDescription,
             )
             Spacer(modifier = GlanceModifier.width(10.dp))
             Image(
@@ -176,6 +175,8 @@ private fun CompactScoreCell(
     iconRes: Int,
     pct: Int?,
     color: ColorProvider,
+    /** FORK: the value as the app prints it, when that is not a percentage (Effort, FC-013). */
+    shown: String? = pct?.let { "$it%" },
     modifier: GlanceModifier = GlanceModifier,
 ) {
     Column(
@@ -189,7 +190,7 @@ private fun CompactScoreCell(
             colorFilter = ColorFilter.tint(color),
         )
         Text(
-            text = pct?.let { "$it%" } ?: "—",
+            text = shown ?: "—",
             style = TextStyle(color = color, fontSize = 21.sp, fontWeight = FontWeight.Bold),
         )
     }

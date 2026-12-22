@@ -50,13 +50,13 @@ import com.noop.ui.ClockPrefs
 class NoopGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // A corrupt pref must degrade to the empty-state widget, not throw mid-provide.
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
         // Follow the app's Light/Dark/System theme (read straight from noop_prefs; the widget runs in a
         // separate process so it can't see the in-app snapshot state). System resolves off the device's
         // night-mode config. Any failure degrades to dark (the historical default).
-        val dark = WidgetTheme.isDark(context)
-        provideContent { WidgetContent(snap, dark) }
+        provideContent { // FORK: read while drawing (FC-013).
+            val (snap, dark) = liveSnapshot(context)
+            WidgetContent(snap, dark)
+        }
     }
 
     /** Defence-in-depth, NOT a crash fix: Glance 1.1.0's default already contains composition errors
@@ -78,24 +78,23 @@ class NoopGlanceWidget : GlanceAppWidget() {
 
 // Per-scheme widget colours (mirror the app palette; deepened gold/amber/orange on light for contrast
 // on the warm-paper card). The widget is a separate surface, so these are local — not Palette reads.
-private fun widgetSurface(dark: Boolean) = ColorProvider(if (dark) Color(0xFF0A1322) else Color(0xFFF4F1EA))
-private fun widgetTextPrimary(dark: Boolean) = ColorProvider(if (dark) Color(0xFFF4F6F8) else Color(0xFF1A2230))
-private fun widgetTextSecondary(dark: Boolean) = ColorProvider(if (dark) Color(0xFF8A94A4) else Color(0xFF7C8696))
+private fun widgetSurface(dark: Boolean) = ColorProvider(WidgetColors.surface(dark))
+private fun widgetTextPrimary(dark: Boolean) = ColorProvider(WidgetColors.text(dark))
+private fun widgetTextSecondary(dark: Boolean) = ColorProvider(WidgetColors.soft(dark))
 
 /** Recovery-band colour, the app-wide 67 / 34 cuts (RecoveryScorer.band); deepened on light. Charge and
  *  Rest both read on the recovery band in the app, so they share this. */
 private fun bandColor(recovery: Int, dark: Boolean): ColorProvider = ColorProvider(
-    when {
-        recovery >= 67 -> if (dark) Color(0xFFE8B84B) else Color(0xFFB07D17)
-        recovery >= 34 -> if (dark) Color(0xFFD98A3D) else Color(0xFFC2792E)
-        else -> if (dark) Color(0xFFE0662F) else Color(0xFFC84E1E)
-    },
+    WidgetColors.charge(recovery, dark), // FORK: the app's ramp (FC-013).
 )
 
-/** Effort tint — the app's strain colour (Palette.strain066), a distinct teal so Effort doesn't read as
- *  another recovery band. Deepened on light for contrast on the warm-paper card. (#516) */
+/** FORK: Rest in its own colour, like its ring in the app (FC-013). */
+internal fun restColor(dark: Boolean): ColorProvider = ColorProvider(WidgetColors.tokens(dark).restColor)
+
+/** Effort tint — the app's strain colour (Palette.strain066), a colour of its own so Effort doesn't read as
+ *  another recovery band. (#516) */
 private fun effortColor(dark: Boolean): ColorProvider =
-    ColorProvider(if (dark) Color(0xFF4FB6A8) else Color(0xFF2E7D74))
+    ColorProvider(WidgetColors.tokens(dark).effortColor)
 
 @Composable
 private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
@@ -106,7 +105,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(surface)
-            .cornerRadius(16.dp)
+            .cornerRadius(24.dp)
             .clickable(actionStartActivity<MainActivity>())
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -122,7 +121,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ScoreCell(
                 label = uiString(R.string.l10n_noop_glance_widget_rest_cbaaa181),
                 pct = snap.restPct,
-                color = snap.restPct?.let { bandColor(it, dark) } ?: textSecondary,
+                color = snap.restPct?.let { restColor(dark) } ?: textSecondary,
                 valueSize = 22.sp,
                 textSecondary = textSecondary,
                 modifier = GlanceModifier.defaultWeight(),
@@ -139,15 +138,15 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 label = uiString(R.string.l10n_noop_glance_widget_effort_660752e7),
                 pct = snap.effortPct,
                 color = snap.effortPct?.let { effortColor(dark) } ?: textSecondary,
+                shown = snap.effort?.let { com.noop.ui.UnitFormatter.effortDisplay(it, com.noop.ui.UnitPrefs.effortScale(androidx.glance.LocalContext.current)) },
                 valueSize = 22.sp,
                 textSecondary = textSecondary,
                 modifier = GlanceModifier.defaultWeight(),
             )
         }
         Spacer(modifier = GlanceModifier.height(8.dp))
-        // The ♥ and ⚡ are characters inside the text, not labelled images, so TalkBack reads whatever
-        // the glyph happens to be called - or skips it - and the metric arrives as a bare number with no
-        // name and no unit. The compact widget is not the accessible counterexample it looks like: only
+        // The value carries the metric's name and unit for TalkBack; its icon stays silent, so the metric
+        // never arrives as a bare number. The compact widget is not the accessible counterexample it looks like: only
         // its battery IMAGE ever carried a contentDescription, and its heart-rate line is the same
         // unlabelled text as this one, fixed alongside it here. (#1799)
         //
@@ -172,17 +171,17 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ?.let { "$batteryLabel ${uiString(R.string.l10n_today_screen_pct_ee63e247, it)}" }
             ?: batteryLabel
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = snap.heartRate?.let { "♥ $it" } ?: "♥ - ",
+            WidgetStat(
+                R.drawable.ic_stat_heart, WidgetColors.tokens(dark).metricRose,
+                text = snap.heartRate?.toString() ?: "–",
                 // Dim a carried-over reading so a stale HR can't masquerade as a live one.
-                style = TextStyle(color = if (snap.heartRateStale) textSecondary else textPrimary, fontSize = 13.sp),
-                modifier = GlanceModifier.semantics { contentDescription = hrDescription },
+                color = if (snap.heartRateStale) textSecondary else textPrimary,
+                description = hrDescription,
             )
             Spacer(modifier = GlanceModifier.width(10.dp))
-            Text(
-                text = snap.batteryPct?.let { "⚡ $it%" } ?: "⚡ - ",
-                style = TextStyle(color = textPrimary, fontSize = 13.sp),
-                modifier = GlanceModifier.semantics { contentDescription = batteryDescription },
+            WidgetStat(
+                R.drawable.ic_widget_strap_battery, WidgetColors.soft(dark),
+                text = snap.batteryPct?.let { "$it%" } ?: "–", color = textPrimary, description = batteryDescription,
             )
         }
         Spacer(modifier = GlanceModifier.height(2.dp))
@@ -201,6 +200,20 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
     }
 }
 
+/** FORK: an app icon beside its value, in place of an emoji inside the text (FC-013). */
+@Composable
+internal fun WidgetStat(icon: Int, iconColor: androidx.compose.ui.graphics.Color, text: String, color: ColorProvider, description: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.glance.Image(
+            androidx.glance.ImageProvider(icon), contentDescription = null,
+            modifier = GlanceModifier.width(13.dp).height(13.dp),
+            colorFilter = androidx.glance.ColorFilter.tint(ColorProvider(iconColor)),
+        )
+        Spacer(modifier = GlanceModifier.width(4.dp))
+        Text(text, style = TextStyle(color = color, fontSize = 13.sp), modifier = GlanceModifier.semantics { contentDescription = description })
+    }
+}
+
 /** One score column in the 2x2 widget: a small overline label over a big band-coloured "N%" (or a calm
  *  "—" in the secondary colour while that score is still null, so an unscored cell reads honestly rather
  *  than as a broken zero). (#516) */
@@ -209,21 +222,36 @@ private fun ScoreCell(
     label: String,
     pct: Int?,
     color: ColorProvider,
+    /** FORK: the value as the app prints it, when that is not a percentage (Effort, FC-013). */
+    shown: String? = pct?.let { "$it%" },
     valueSize: androidx.compose.ui.unit.TextUnit,
     textSecondary: ColorProvider,
     modifier: GlanceModifier = GlanceModifier,
 ) {
+    // FORK: the score inside its ring, as on Today (FC-013).
+    val dark = WidgetTheme.isDark(androidx.glance.LocalContext.current)
+    val side = if (valueSize.value > 25f) 74.dp else 58.dp
+    val density = androidx.glance.LocalContext.current.resources.displayMetrics.density
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        androidx.glance.layout.Box(contentAlignment = Alignment.Center) {
+            androidx.glance.Image(
+                provider = androidx.glance.ImageProvider(
+                    AuraWidgetArt.ring(pct?.div(100f), color.getColor(androidx.glance.LocalContext.current), WidgetColors.tokens(dark).surfaceInset, (side.value * density).toInt()),
+                ),
+                contentDescription = null,
+                modifier = GlanceModifier.width(side).height(side),
+            )
+            Text(
+                text = shown ?: "—",
+                style = TextStyle(color = WidgetColors.text(dark).let(::ColorProvider), fontSize = if (valueSize.value > 25f) 20.sp else 15.sp, fontWeight = FontWeight.Medium),
+            )
+        }
         Text(
             text = label,
             style = TextStyle(color = textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium),
-        )
-        Text(
-            text = pct?.let { "$it%" } ?: "—",
-            style = TextStyle(color = color, fontSize = valueSize, fontWeight = FontWeight.Bold),
         )
     }
 }

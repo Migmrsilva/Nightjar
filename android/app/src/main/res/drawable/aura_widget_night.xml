@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FORK: the night sky of the Sleep ring (AuraColors.nightTop, nightMid) as a widget's ground, FC-013. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#131021" android:endColor="#282248" />
+    <corners android:radius="24dp" />
+</shape>

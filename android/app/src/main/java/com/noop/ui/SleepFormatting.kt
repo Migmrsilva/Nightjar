@@ -21,6 +21,8 @@ internal fun vsTypical(latest: Double?, typical: Double?, suffix: String, decima
     val sign = if (diff >= 0) "+" else "−"
     val mag = abs(diff)
     val num = if (decimals == 0) "${mag.roundToInt()}" else String.format(java.util.Locale.US, "%.${decimals}f", mag)
+    // FORK: a change that rounds to nothing has no direction ("−0.0 rpm", FC-013).
+    if (num.none { it in '1'..'9' }) return "same as typical"
     return "$sign$num$suffix vs typical"
 }
 

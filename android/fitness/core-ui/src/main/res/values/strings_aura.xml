@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Aura look (docs/FORK_CHANGES.md, FC-013). Fork text is English only (docs/DECISIONS.md, D-061). -->
+<resources>
+    <string name="aura_style_orb">Orb</string>
+    <string name="aura_style_glow">Glow</string>
+    <string name="aura_style_rings">Rings</string>
+    <string name="aura_style_dials">Dials</string>
+    <string name="aura_style_classic">Classic</string>
+
+    <string name="aura_breath_in">In</string>
+    <string name="aura_breath_hold">Hold</string>
+    <string name="aura_breath_out">Out</string>
+    <string name="aura_breath_idle">Breathe</string>
+    <string name="aura_orb_open_breathe">Open breathing</string>
+
+    <string name="aura_last_score">last score</string>
+    <string name="aura_effort_under">Under target</string>
+    <string name="aura_effort_on">On target</string>
+    <string name="aura_effort_over">Over target</string>
+    <string name="aura_scores_from">Data from %1$s</string>
+    <string name="aura_sleep">Sleep</string>
+    <string name="aura_last_night">Last night</string>
+    <string name="aura_the_night">The night</string>
+    <string name="aura_asleep">asleep</string>
+    <string name="aura_short_of_need">%1$s short of your need</string>
+    <string name="aura_need_met">Need met</string>
+    <string name="aura_over_need">%1$s past your need</string>
+    <string name="aura_edit_today">Edit Today</string>
+    <string name="aura_hero_style">Score style</string>
+    <string name="aura_strap_away">Strap away · tap to connect</string>
+    <string name="aura_scanning">Looking for your strap…</string>
+    <string name="aura_syncing">Syncing history…</string>
+    <string name="aura_synced">Synced %1$s ago</string>
+    <string name="aura_synced_now">Synced just now</string>
+    <string name="aura_live">Live</string>
+
+    <!-- Sleep -->
+    <string name="aura_ring_closes">the ring closes at your need · %1$s</string>
+    <string name="aura_no_night">No sleep recorded for this night</string>
+    <string name="aura_edit_times">Edit sleep times</string>
+    <string name="aura_short">%1$s short</string>
+    <string name="aura_over">%1$s over</string>
+    <string name="aura_asleep_window">Fell asleep %1$s, woke %2$s</string>
+    <string name="aura_ring_short">The ring stops short by %1$s</string>
+    <string name="aura_ring_closed">The ring is closed</string>
+    <string name="aura_in_bed_title">In bed and asleep</string>
+    <string name="aura_fig_asleep">Asleep</string>
+    <string name="aura_fig_in_bed">In bed</string>
+    <string name="aura_sleep_score">Rest score</string>
+
+    <!-- Train: the training week -->
+    <string name="aura_kind_weights">Weights</string>
+    <string name="aura_kind_cardio">Cardio</string>
+    <string name="aura_kind_mind">Mobility</string>
+    <string name="aura_all_workouts">All workouts</string>
+    <string name="aura_map_title">Your map</string>
+    <string name="aura_goals_title">Goals and streaks</string>
+    <string name="aura_day_ahead">still ahead</string>
+    <string name="aura_day_rest">no session</string>
+    <string name="aura_rest_so_far">Rest day so far</string>
+    <string name="aura_rest_so_far_body">A session logged today shows up here</string>
+    <string name="aura_rest_day">Rest day</string>
+    <string name="aura_rest_day_body">No session on this day</string>
+    <string name="aura_kcal">%1$d kcal</string>
+    <string name="aura_hr_since_sleep">5-minute average since you fell asleep</string>
+    <string name="aura_workouts_effort">Effort, %1$s</string>
+    <string name="aura_effort_value">Effort %1$s</string>
+    <plurals name="aura_week_streak">
+        <item quantity="one">%1$d-week streak</item>
+        <item quantity="other">%1$d-week streak</item>
+    </plurals>
+    <string name="aura_no_streak">Start a streak</string>
+    <string name="aura_kept_week">Kept this week</string>
+    <plurals name="aura_sessions_left">
+        <item quantity="one">%1$d more session keeps this week</item>
+        <item quantity="other">%1$d more sessions keep this week</item>
+    </plurals>
+    <string name="aura_this_week">This week</string>
+    <string name="aura_last_week">Last week in review</string>
+    <string name="aura_fig_sessions">Sessions</string>
+    <string name="aura_fig_trained">Trained</string>
+    <string name="aura_fig_avg_charge">Avg Charge</string>
+    <string name="aura_change_more">%1$s more</string>
+    <string name="aura_change_less">%1$s less</string>
+    <string name="aura_change_same">Same as before</string>
+
+    <!-- The day: Timeline, Journal and Add -->
+    <string name="aura_today">Today</string>
+    <string name="aura_yesterday">Yesterday</string>
+    <string name="aura_timeline">Timeline</string>
+    <string name="aura_journal">Journal</string>
+    <string name="aura_add">Add</string>
+    <string name="aura_close">Close</string>
+    <string name="aura_clear">Clear</string>
+    <string name="aura_done">Done</string>
+    <string name="aura_remove">Remove</string>
+    <string name="aura_yes">Yes</string>
+    <string name="aura_no">No</string>
+    <string name="aura_water">Water</string>
+    <string name="aura_coffee">Coffee</string>
+    <string name="aura_tea">Tea</string>
+    <string name="aura_supplement">Supplement</string>
+    <string name="aura_note">Note</string>
+    <string name="aura_meal">Meal</string>
+    <string name="aura_ml">%1$d ml</string>
+    <string name="aura_plus_ml">+%1$d ml</string>
+    <string name="aura_mg">%1$d mg caffeine</string>
+    <string name="aura_min">%1$d min</string>
+    <string name="aura_min_guess">%1$d min, set the length</string>
+    <string name="aura_no_amount">No amount given</string>
+    <string name="aura_past_day_note">On an earlier day the tiles log at midday.</string>
+    <string name="aura_day_empty">Nothing on this day yet. Tap a tile above to start.</string>
+    <string name="aura_water_elsewhere">Plus %1$d ml of water logged elsewhere in the app, without a time.</string>
+    <string name="aura_meal_line">%1$d kcal · %2$s</string>
+    <string name="aura_meal_line_estimate">About %1$d kcal · %2$s</string>
+    <string name="aura_woke_up">Woke up</string>
+    <string name="aura_woke_after">After %1$s asleep</string>
+    <string name="aura_fell_asleep">Fell asleep</string>
+    <string name="aura_from_strap">From your strap</string>
+    <string name="aura_coffee_hint">Your pick becomes the amount for the next coffee. NOOP uses it to estimate how much caffeine is still active.</string>
+    <string name="aura_amount_hint">Your pick becomes the amount for the next tap.</string>
+    <string name="aura_today_date">Today, %1$s</string>
+    <plurals name="aura_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <string name="aura_all_answered">All done</string>
+    <string name="aura_answered_of">%1$d of %2$d answered</string>
+    <string name="aura_journal_about">Answers are about the day and night before this morning, like in Insights. Tap the same answer again to clear it.</string>
+    <string name="aura_nothing_logged">Nothing logged yet</string>
+    <plurals name="aura_logged_today">
+        <item quantity="one">%1$d thing logged today</item>
+        <item quantity="other">%1$d things logged today</item>
+    </plurals>
+    <string name="aura_tap_or_type">Tap a tile or type below</string>
+    <string name="aura_water_so_far">%1$d of %2$d ml water</string>
+    <string name="aura_say_hint">2 coffees and a 30 min run</string>
+    <string name="aura_save_all">Add</string>
+    <string name="aura_open_meals">Open Meals</string>
+    <string name="aura_meal_goes">Opens Meals to pick the food</string>
+    <string name="aura_at_time">at %1$s</string>
+    <string name="aura_shorter">5 minutes shorter</string>
+    <string name="aura_longer">5 minutes longer</string>
+    <string name="aura_session_refused">That session could not be saved. Check its time and length.</string>
+    <string name="aura_stacks">Stack</string>
+
+    <!-- Goals and streaks -->
+    <plurals name="aura_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="aura_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="aura_longest_streak">Longest streak</string>
+    <string name="aura_wear_streak">Days scored</string>
+    <string name="aura_wear_longest">Longest run</string>
+    <string name="aura_goal_rest">Rest days never break the streak</string>
+    <string name="aura_goal_less">One session fewer</string>
+    <string name="aura_goal_more">One session more</string>
+    <string name="aura_this_week_goals">This week</string>
+    <string name="aura_n_of_m">%1$d of %2$d</string>
+    <string name="aura_quest_minutes">Move for %1$d minutes</string>
+    <string name="aura_quest_sleep">Sleep what you need on %1$d nights</string>
+    <string name="aura_quest_steps">Walk %1$s steps on %2$d days</string>
+    <string name="aura_quest_water">Reach your water goal on %1$d days</string>
+    <string name="aura_quest_journal">Answer the journal on %1$d days</string>
+    <string name="aura_bests">Personal bests</string>
+    <string name="aura_best_longest">Longest session</string>
+    <string name="aura_best_farthest">Longest distance</string>
+    <string name="aura_best_hardest">Hardest session</string>
+    <string name="aura_best_charge">Best Charge</string>
+    <string name="aura_best_sleep">Longest sleep</string>
+    <string name="aura_best_hrv">Highest HRV</string>
+    <string name="aura_best_rhr">Lowest resting HR</string>
+    <string name="aura_best_steps">Most steps</string>
+    <plurals name="aura_goal_sessions">
+        <item quantity="one">%1$d session a week</item>
+        <item quantity="other">%1$d sessions a week</item>
+    </plurals>
+    <plurals name="aura_quest_sessions">
+        <item quantity="one">Train once</item>
+        <item quantity="other">Train %1$d times</item>
+    </plurals>
+
+    <!-- Your map -->
+    <string name="aura_map_all">All</string>
+    <string name="aura_map_run">Running</string>
+    <string name="aura_map_ride">Cycling</string>
+    <string name="aura_map_walk">Walking</string>
+    <string name="aura_span_month">30 days</string>
+    <string name="aura_span_year">This year</string>
+    <string name="aura_span_all">All time</string>
+    <string name="aura_map_empty">No routes yet</string>
+    <string name="aura_map_empty_body">Record a run or ride with GPS, or import a GPX, TCX or FIT file. Every route lights up here.</string>
+    <string name="aura_map_routes">Routes</string>
+    <string name="aura_map_distance">Distance</string>
+    <string name="aura_map_time">Time</string>
+    <string name="aura_map_private">Drawn on your phone without a map underneath, so no map service learns where you train. Pinch to zoom, double tap to reset.</string>
+    <plurals name="aura_map_place">
+        <item quantity="one">Area %1$d · %2$d route</item>
+        <item quantity="other">Area %1$d · %2$d routes</item>
+    </plurals>
+    <plurals name="aura_map_said">
+        <item quantity="one">%1$d route drawn on a dark canvas</item>
+        <item quantity="other">%1$d routes drawn on a dark canvas</item>
+    </plurals>
+
+    <!-- Supplement stack -->
+    <string name="aura_stacks_title">Supplements</string>
+    <string name="aura_stacks_empty">Add what you take every day. One tap then logs it, with the time, on your Timeline.</string>
+    <string name="aura_morning">Morning</string>
+    <string name="aura_evening">Evening</string>
+    <string name="aura_n_of_m_taken">%1$d of %2$d taken today</string>
+    <string name="aura_take_all">Take all</string>
+    <string name="aura_take">Take %1$s</string>
+    <string name="aura_untake">Undo %1$s</string>
+    <string name="aura_taken_at">taken at %1$s</string>
+    <string name="aura_remove_name">Remove %1$s</string>
+    <string name="aura_stack_add">Add a supplement</string>
+    <string name="aura_stack_name">Name</string>
+    <string name="aura_stack_dose">Dose, if you like</string>
+    <string name="aura_stack_twice">This one is already in your stack</string>
+
+    <!-- Body age -->
+    <string name="aura_age_title">Body age</string>
+    <string name="aura_age_none">No body age yet</string>
+    <string name="aura_age_none_body">It needs at least %1$d of: resting heart rate, HRV, sleep, steady sleep length and steps. %2$d so far this week.</string>
+    <string name="aura_age_same">The same as your age</string>
+    <string name="aura_age_week">Week of %1$s</string>
+    <string name="aura_age_span">%1$s to %2$s, %3$d nights</string>
+    <string name="aura_age_l_consistency">Steady sleep length</string>
+    <string name="aura_age_l_cardio">Cardio</string>
+    <string name="aura_age_l_strength">Strength training</string>
+    <string name="aura_age_range">Likely range</string>
+    <string name="aura_age_body">Body age %1$d</string>
+    <string name="aura_age_you">You are %1$d</string>
+    <string name="aura_age_band">The band is part of the number: the method is only sure to about %1$d years either way.</string>
+    <string name="aura_age_moving">What is moving it</string>
+    <string name="aura_age_in_years">in years</string>
+    <string name="aura_age_v_rhr">%1$d bpm at rest</string>
+    <string name="aura_age_v_sleep">%1$s a night</string>
+    <string name="aura_age_v_consistency">%1$d%% alike from night to night</string>
+    <string name="aura_age_v_hrv">%1$d ms</string>
+    <string name="aura_age_v_steps">%1$s a day</string>
+    <string name="aura_age_v_cardio">%1$d min a week that raised your heart rate</string>
+    <string name="aura_age_v_strength">%1$d min a week</string>
+    <string name="aura_age_sum_long">Your age %1$d, %2$s from these six months</string>
+    <string name="aura_age_sum">Your age %1$d, %2$s from your last 7 days</string>
+    <string name="aura_age_differs">The number at the top is the last one saved, so new days can move this working away from it until the next update.</string>
+    <string name="aura_age_gain">What would take years off</string>
+    <string name="aura_age_years">%1$s years</string>
+    <string name="aura_age_g_rhr">A resting heart rate of 65 bpm</string>
+    <string name="aura_age_g_sleep">7 to 8 hours of sleep a night</string>
+    <string name="aura_age_g_consistency">Nights closer to the same length</string>
+    <string name="aura_age_g_hrv">HRV at the usual level for your age</string>
+    <string name="aura_age_g_steps">7,000 steps a day</string>
+    <string name="aura_age_g_cardio">150 min a week of cardio that raises your heart rate</string>
+    <string name="aura_age_g_strength">30 min a week of strength training</string>
+    <string name="aura_age_gain_note">The effect on this estimate if that one input reached the level named. It is arithmetic, not a promise.</string>
+    <string name="aura_age_training">Your training</string>
+    <string name="aura_age_training_note">a week, on average</string>
+    <string name="aura_age_dose">%1$d of %2$d min</string>
+    <string name="aura_age_training_body">You did %1$d minutes of cardio a week and %2$d counted. Easy minutes, below 60%% of your maximum heart rate, do not count; hard ones, above 80%%, count twice.</string>
+    <string name="aura_age_heading">Last 4 weeks alone</string>
+    <string name="aura_age_heading_down">Better than your six months, so the number is heading down</string>
+    <string name="aura_age_heading_up">Worse than your six months, so the number is heading up</string>
+    <string name="aura_age_heading_same">In line with your six months</string>
+    <string name="aura_age_weekly">Week by week</string>
+    <string name="aura_age_method">A wellness estimate from your habits, training and vitals over six months, using published population risk figures. It is not a medical or biological age.</string>
+    <plurals name="aura_age_younger">
+        <item quantity="one">%1$d year younger</item>
+        <item quantity="other">%1$d years younger</item>
+    </plurals>
+    <plurals name="aura_age_older">
+        <item quantity="one">%1$d year older</item>
+        <item quantity="other">%1$d years older</item>
+    </plurals>
+
+    <!-- Workout page, share card, Your day, Settings search -->
+    <string name="aura_f_duration">Duration</string>
+    <string name="aura_f_distance">Distance</string>
+    <string name="aura_f_pace">Avg pace</string>
+    <string name="aura_f_speed">Avg speed</string>
+    <string name="aura_f_effort">Effort</string>
+    <string name="aura_f_avg_hr">Avg HR</string>
+    <string name="aura_f_max_hr">Max HR</string>
+    <string name="aura_f_energy">Energy</string>
+    <string name="aura_f_steps">Steps</string>
+    <string name="aura_usually">Usually %1$s</string>
+    <string name="aura_same">Same</string>
+    <string name="aura_share">Share</string>
+    <string name="aura_share_failed">The picture could not be made. Try again.</string>
+    <string name="aura_share_note">Made on your phone. It goes only where you send it.</string>
+    <string name="aura_look_aura">Aurora</string>
+    <string name="aura_look_night">Night</string>
+    <string name="aura_look_light">Light</string>
+    <string name="aura_look_clear">No background</string>
+    <string name="aura_layout_nested">Rings</string>
+    <string name="aura_layout_dials">Dials</string>
+    <string name="aura_layout_numbers">Numbers</string>
+    <string name="aura_shape_story">Story</string>
+    <string name="aura_shape_post">Post</string>
+    <string name="aura_your_day">Your day</string>
+    <string name="aura_the_day">That day</string>
+    <string name="aura_search_settings">Search settings</string>
+    <string name="aura_search_path">More › %1$s</string>
+    <plurals name="aura_against">
+        <item quantity="one">Against your last %1$d session</item>
+        <item quantity="other">Against your last %1$d sessions</item>
+    </plurals>
+    <plurals name="aura_things">
+        <item quantity="one">%1$d thing</item>
+        <item quantity="other">%1$d things</item>
+    </plurals>
+
+    <!-- Widgets -->
+    <string name="aura_widget_sleep">Sleep</string>
+    <string name="aura_widget_steps">Steps</string>
+    <string name="aura_widget_vitals">Vitals</string>
+    <string name="aura_widget_sleep_about">Last night against your sleep need.</string>
+    <string name="aura_widget_steps_about">Today\'s steps and the six days before.</string>
+    <string name="aura_widget_vitals_about">Last night\'s vitals and which are outside your range.</string>
+    <string name="aura_widget_no_night">No sleep yet. Wear your strap tonight.</string>
+    <string name="aura_widget_no_steps">No steps yet this week.</string>
+    <string name="aura_widget_no_vitals">No vitals yet. Wear your strap tonight.</string>
+    <string name="aura_widget_of_need">of %1$s need</string>
+    <string name="aura_widget_estimate">estimate</string>
+    <string name="aura_widget_average">Usually %1$s</string>
+    <string name="aura_widget_all_in">All in range</string>
+    <string name="aura_widget_in_out">%1$d in range, %2$d outside</string>
+    <string name="aura_widget_said_in">%1$s: %2$s, in range</string>
+    <string name="aura_widget_said_out">%1$s: %2$s, outside range</string>
+
+    <!-- Coach -->
+    <string name="aura_vital_last">Last: %1$s on %2$s</string>
+    <string name="aura_coach_choose">Choose who answers</string>
+    <string name="aura_coach_choose_body">The Coach answers from your own numbers. Use Gemma for free on this phone, or add a key for a larger model.</string>
+    <string name="aura_coach_ask">Ask about your numbers</string>
+    <string name="aura_updates">Updates · %1$s</string>
+    <string name="aura_faster">%1$s faster</string>
+    <string name="aura_slower">%1$s slower</string>
+    <string name="aura_plus_percent">+%1$d%%</string>
+    <string name="aura_minus_percent">−%1$d%%</string>
+    <string name="aura_widgets">Widgets</string>
+    <string name="aura_widgets_about">Put a reading on your home screen. Each widget shows the figure the app shows.</string>
+    <string name="aura_widget_scores">Charge, Effort and Rest</string>
+    <string name="aura_widget_heart">Heart rate</string>
+    <string name="aura_widget_stress">Stress</string>
+    <string name="aura_widget_add">Add</string>
+    <string name="aura_debt_title">Sleep debt</string>
+    <string name="aura_debt_nights">Last %1$d nights</string>
+    <string name="aura_debt_on_target">On target</string>
+    <string name="aura_debt_none">Last night’s need was %1$s, with nothing to catch up on.</string>
+    <string name="aura_debt_in_need">Last night’s need was %1$s. %2$s of that was for catching up on earlier nights.</string>
+    <string name="aura_debt_balance">Slept against need</string>
+    <string name="aura_debt_need">Need last night</string>
+    <string name="aura_averages">Averages</string>
+
+    <!-- The cards under a metric's chart. -->
+    <string name="aura_readings_week">Last 7 days</string>
+    <string name="aura_readings_last">Last readings</string>
+    <string name="aura_readings_today">Today</string>
+    <string name="aura_readings_range">%1$s to %2$s</string>
+    <string name="aura_readings_within">In your usual range, %1$s</string>
+    <string name="aura_readings_below">Below your usual range, %1$s</string>
+    <string name="aura_readings_above">Above your usual range, %1$s</string>
+    <string name="aura_readings_usual">Your usual range is %1$s</string>
+    <string name="aura_readings_band">The coloured stretch is where 8 in 10 of your last 90 days fell.</string>
+    <string name="aura_readings_weeks">Week by week</string>
+    <string name="aura_readings_weeks_note">Each bar runs from the week\'s lowest to its highest day. The line and the number are the average.</string>
+    <string name="aura_history_more">Show %1$d more</string>
+    <string name="aura_readings_more">Show 30 more</string>
+    <plurals name="aura_readings_all">
+        <item quantity="one">Show the %1$d reading</item>
+        <item quantity="other">Show all %1$d readings</item>
+    </plurals>
+    <plurals name="aura_readings_all_open">
+        <item quantity="one">%1$d reading</item>
+        <item quantity="other">%1$d readings</item>
+    </plurals>
+</resources>

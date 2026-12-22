@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only for the one-time model download (spec, Overview). Nothing else goes over the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_helper"
+        android:label="@string/helper_app_name"
+        android:supportsRtl="true"
+        android:theme="@style/HelperTheme">
+
+        <!-- LiteRT-LM's GPU backend loads these system libraries where the phone has them. -->
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Exported so the fitness app can bind to it. Each request is checked: the helper answers only an app
+          signed with its own key (HelperService.trusted).
+        -->
+        <service
+            android:name=".HelperService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="fitness.ai.helper.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

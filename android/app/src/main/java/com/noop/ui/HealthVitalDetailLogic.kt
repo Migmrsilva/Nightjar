@@ -211,6 +211,25 @@ internal fun mergeStepsReadings(
                 .firstOrNull { it != null && it.value.isFinite() && it.value >= 0.0 }
         }
 
+/** FORK: a step history and the days whose count is the motion model's estimate (docs/FORK_CHANGES.md, FC-013). */
+internal data class StepsReadings(val readings: List<VitalReading>, val estimatedDays: Set<String>)
+
+/** FORK: the step count of every day, from the three stores in [mergeStepsReadings]' order (FC-013). */
+internal suspend fun stepsReadings(repo: com.noop.data.WhoopRepository, strapDeviceId: String): StepsReadings {
+    suspend fun series(key: String) = repo.resolvedSeries(key, "my-whoop", "0000-00-00", "9999-99-99", strapDeviceId = strapDeviceId)
+        .points.asSequence()
+        .filter { it.value.isFinite() && it.value >= 0.0 }
+        .associateBy({ it.day }, { VitalReading(it.day, it.value, it.source) })
+    val real = series("steps")
+    val imported = LinkedHashMap<String, VitalReading>()
+    for (r in repo.appleDaily("apple-health", "0000-01-01", "9999-12-31") + repo.appleDaily("health-connect", "0000-01-01", "9999-12-31")) {
+        val s = r.steps
+        if (s != null && s >= 0) imported.putIfAbsent(r.day, VitalReading(r.day, s.toDouble(), r.deviceId))
+    }
+    val est = series("steps_est")
+    return StepsReadings(mergeStepsReadings(real, imported, est), est.keys - real.keys - imported.keys)
+}
+
 /** #616: per-day precedence merge for a metric with disjoint stores (first non-null per day wins),
  *  ascending. The N-store generalisation of [mergeStepsReadings]; calories reuse it as the two-store
  *  on-device (`activeKcalEst`) ?: imported (Apple/Health-Connect `activeKcal`) union. Pure for testability. */

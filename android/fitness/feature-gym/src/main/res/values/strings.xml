@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Destination -->
+    <string name="gym_train_title">Train</string>
+
+    <!-- Common -->
+    <string name="gym_back">Back</string>
+    <string name="gym_more">More options</string>
+    <string name="gym_cancel">Cancel</string>
+    <string name="gym_save">Save</string>
+    <string name="gym_delete">Delete</string>
+    <string name="gym_done">Done</string>
+    <string name="gym_none">None</string>
+    <string name="gym_kg">kg</string>
+    <string name="gym_reps">reps</string>
+    <string name="gym_weight_reps">%1$s kg × %2$d</string>
+    <string name="gym_reps_only">%1$d reps</string>
+    <string name="gym_weight_only">%1$s kg</string>
+    <string name="gym_rir_suffix">RIR %1$s</string>
+    <string name="gym_loading_library">Setting up the exercise library…</string>
+
+    <!-- Train home -->
+    <string name="gym_resume_title">Workout in progress</string>
+    <string name="gym_resume_body">%1$s · started %2$s</string>
+    <string name="gym_resume">Resume</string>
+    <string name="gym_setup_title">Set up your gym</string>
+    <string name="gym_setup_body">Tick the equipment your gym has, so the library and suggestions only use that.</string>
+    <string name="gym_setup_action">Choose equipment</string>
+    <string name="gym_start_empty">Start empty workout</string>
+    <string name="gym_routines">Routines</string>
+    <string name="gym_no_routines">No routines yet. Make one for each training day, then start it here.</string>
+    <string name="gym_new_routine">New routine</string>
+    <string name="gym_routine_name">Routine name</string>
+    <plurals name="gym_routine_exercises">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="gym_start">Start</string>
+    <string name="gym_more_section">More</string>
+    <string name="gym_library">Exercise library</string>
+    <string name="gym_history">History</string>
+    <string name="gym_equipment">Equipment</string>
+    <string name="gym_settings">Rest and plates</string>
+
+    <!-- Library -->
+    <string name="gym_search">Search exercises</string>
+    <string name="gym_filter_my_equipment">My equipment</string>
+    <string name="gym_filter_lifting">Lifting only</string>
+    <string name="gym_filter_all_muscles">All muscles</string>
+    <string name="gym_pick_exercise">Choose an exercise</string>
+    <string name="gym_no_matches">No exercises match. Clear a filter or add your own.</string>
+    <string name="gym_custom_exercise">Custom exercise</string>
+    <string name="gym_custom_badge">Custom</string>
+
+    <!-- Exercise detail -->
+    <string name="gym_pattern">Movement pattern</string>
+    <string name="gym_compound">Compound lift</string>
+    <string name="gym_increment">Weight increment</string>
+    <string name="gym_increment_value">%1$s kg</string>
+    <string name="gym_primary">Main muscle</string>
+    <string name="gym_secondary">Also works</string>
+    <string name="gym_instructions">How to</string>
+    <string name="gym_exercise_history">History</string>
+    <string name="gym_no_history">Not logged yet.</string>
+    <string name="gym_edit_training">Training settings</string>
+    <string name="gym_name">Name</string>
+    <string name="gym_equipment_label">Equipment</string>
+    <string name="gym_picture_start">Start</string>
+    <string name="gym_picture_end">End</string>
+
+    <!-- Equipment -->
+    <string name="gym_equipment_intro">Tick what your gym has. Bodyweight exercises, and ones the library lists no equipment for, are always shown.</string>
+
+    <!-- Routine editor -->
+    <string name="gym_rename">Rename</string>
+    <string name="gym_add_exercise">Add exercise</string>
+    <string name="gym_sets">Sets</string>
+    <string name="gym_rest">Rest</string>
+    <string name="gym_move_up">Move up</string>
+    <string name="gym_move_down">Move down</string>
+    <string name="gym_remove">Remove</string>
+    <string name="gym_start_routine">Start this routine</string>
+    <string name="gym_delete_routine">Delete routine</string>
+    <string name="gym_delete_routine_confirm">Delete “%1$s”? Workouts already logged from it stay in your history.</string>
+    <string name="gym_routine_empty">Add the exercises for this day, in the order you do them.</string>
+    <string name="gym_rest_use_default">Default rest</string>
+    <string name="gym_rest_default_value">Rest %1$s (default)</string>
+    <string name="gym_rest_custom">Rest %1$s</string>
+    <string name="gym_rep_min">Fewest reps</string>
+    <string name="gym_rep_max">Most reps</string>
+    <string name="gym_rep_range_value">%1$d–%2$d reps</string>
+
+    <!-- Logging -->
+    <string name="gym_finish">Finish</string>
+    <string name="gym_previous">Last time</string>
+    <string name="gym_copy_previous">Copy last time: %1$s</string>
+    <string name="gym_mark_done">Mark set done</string>
+    <string name="gym_mark_not_done">Mark set not done</string>
+    <string name="gym_add_set">Add set</string>
+    <string name="gym_add_warmup">Add warm-up</string>
+    <string name="gym_make_warmup">Make warm-up</string>
+    <string name="gym_make_working">Make working set</string>
+    <string name="gym_delete_set">Delete set</string>
+    <string name="gym_swap">Swap exercise</string>
+    <string name="gym_notes">Notes</string>
+    <string name="gym_session_notes">Workout notes</string>
+    <string name="gym_rest_time">Rest time</string>
+    <string name="gym_plates">Plate calculator</string>
+    <string name="gym_remove_exercise">Remove exercise</string>
+    <string name="gym_discard">Discard workout</string>
+    <string name="gym_discard_confirm">Discard this workout? Nothing from it is saved.</string>
+    <string name="gym_finish_empty">Nothing is ticked yet. Discard this workout instead?</string>
+    <string name="gym_keep_logging">Keep logging</string>
+    <plurals name="gym_finish_confirm">
+        <item quantity="one">Finish workout? %1$d unticked set will be removed.</item>
+        <item quantity="other">Finish workout? %1$d unticked sets will be removed.</item>
+    </plurals>
+    <string name="gym_started_at">Started %1$s</string>
+    <string name="gym_rir_label">Reps in reserve</string>
+    <string name="gym_rir_3plus">3+</string>
+    <string name="gym_rest_running">Rest %1$s</string>
+    <string name="gym_rest_minus">−15 s</string>
+    <string name="gym_rest_plus">+15 s</string>
+    <string name="gym_rest_skip">Skip</string>
+    <string name="gym_workout_name">Workout</string>
+    <string name="gym_rest_dialog_body">Rest after each set of this exercise.</string>
+
+    <!-- Plate calculator -->
+    <string name="gym_plates_target">Target weight</string>
+    <string name="gym_plates_per_side">Each side: %1$s</string>
+    <string name="gym_plates_empty_bar">Just the bar</string>
+    <string name="gym_plates_below_bar">Lighter than the %1$s kg bar.</string>
+    <string name="gym_plates_short">Closest you can load: %1$s kg</string>
+
+    <!-- History -->
+    <string name="gym_history_empty">Finished workouts show up here.</string>
+    <plurals name="gym_history_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <string name="gym_history_volume">%1$s kg lifted</string>
+    <string name="gym_duration_min">%1$d min</string>
+    <string name="gym_delete_workout">Delete workout</string>
+    <string name="gym_delete_workout_confirm">Delete this workout from your history? This cannot be undone.</string>
+
+    <!-- Settings -->
+    <string name="gym_rest_compound">Rest after compound lifts</string>
+    <string name="gym_rest_accessory">Rest after other exercises</string>
+    <string name="gym_bar_weight">Barbell weight</string>
+    <string name="gym_plates_available">Plates at your gym</string>
+
+    <!-- Rest timer notifications -->
+    <string name="gym_channel_rest">Rest timer</string>
+    <string name="gym_channel_rest_desc">Counts down your rest between sets.</string>
+    <string name="gym_channel_rest_over">Rest over</string>
+    <string name="gym_channel_rest_over_desc">Tells you when a rest or an interval is up.</string>
+    <string name="gym_notif_resting">Resting</string>
+    <string name="gym_notif_rest_over">Rest over</string>
+    <string name="gym_notif_rest_over_body">Time for your next set.</string>
+
+    <!-- Program (Phase 2) -->
+    <string name="gym_program_title">Program</string>
+    <string name="gym_program_week">Week %1$d of %2$d</string>
+    <string name="gym_program_lighter">Lighter week: half the sets at the same weights.</string>
+    <string name="gym_program_next">Next: %1$s</string>
+    <string name="gym_program_optional_next">Optional: %1$s</string>
+    <string name="gym_program_week_done">This week is done. Recover well.</string>
+    <string name="gym_program_optional_tag">%1$s (optional)</string>
+    <string name="gym_program_done_tag">%1$s ✓</string>
+    <string name="gym_program_build_title">Build a program</string>
+    <string name="gym_program_build_body">Choose your week, session length and cardio. The app makes the routines and suggests the next weights as you get stronger.</string>
+    <string name="gym_program_build">Build program</string>
+    <string name="gym_program_rebuild">Build a new program</string>
+    <string name="gym_program_end">Stop following the program</string>
+    <string name="gym_program_end_confirm">Stop following the program? Its routines stay in your list.</string>
+    <string name="gym_program_lighter_suggest_title">Three red days in a row</string>
+    <string name="gym_program_lighter_suggest_body">Recovery has been red for three days. A lighter week (half the sets, same weights) helps it come back.</string>
+    <string name="gym_program_lighter_start">Take a lighter week</string>
+
+    <!-- Recovery (Phase 2) -->
+    <string name="gym_zone_red">red</string>
+    <string name="gym_zone_yellow">yellow</string>
+    <string name="gym_zone_green">green</string>
+    <string name="gym_recovery_title">Recovery %1$s%% (%2$s)</string>
+    <string name="gym_recovery_red_home">Workouts started today drop one set per exercise, keep the same weights and keep intervals at their level.</string>
+    <string name="gym_recovery_ignore">Train as planned today</string>
+    <string name="gym_recovery_ignored">Training as planned today. Keep 2 to 3 reps in reserve and skip PR attempts.</string>
+    <string name="gym_banner_red">Recovery %1$s%% (red): one set fewer per exercise, same weights. Keep 3 reps in reserve.</string>
+    <string name="gym_banner_red_planned">Recovery %1$s%% (red): training as planned. Keep 2 to 3 reps in reserve and skip PR attempts.</string>
+    <string name="gym_banner_yellow">Recovery %1$s%% (yellow): train as planned with at least 1 rep in reserve.</string>
+    <string name="gym_banner_green">Recovery %1$s%% (green): train as planned. The last set of your first lift may go to failure.</string>
+    <string name="gym_banner_lighter">Lighter week: half the sets at the same weights.</string>
+
+    <!-- Suggestions (Phase 2) -->
+    <string name="gym_next">Next</string>
+    <string name="gym_fill_target">Fill in %1$s</string>
+    <string name="gym_reason_add_weight">Every set reached the top of the range: +%1$s kg.</string>
+    <string name="gym_reason_add_reps">Same weight, one more rep per set.</string>
+    <string name="gym_reason_lighter">Lighter week: last time\'s weights and reps.</string>
+    <string name="gym_reason_hold">Red recovery: same weights, bottom of the range.</string>
+    <string name="gym_stall">No progress in 3 sessions. Try a variation, or take a lighter week.</string>
+
+    <!-- Intervals (Phase 2) -->
+    <string name="gym_interval_level">Level %1$d of %2$d · %3$d × %4$s hard, %5$s easy</string>
+    <string name="gym_interval_custom">%1$d × %2$s hard, %3$s easy</string>
+    <string name="gym_interval_hint">Hard: a fast incline walk or a run you can just hold. Easy: a slow walk. Stop if you feel chest pain, dizziness or unusual breathlessness.</string>
+    <string name="gym_interval_start">Start intervals</string>
+    <string name="gym_interval_stop">Stop</string>
+    <string name="gym_kmh">km/h</string>
+    <string name="gym_incline" formatted="false">incline %</string>
+    <string name="gym_interval_hard_running">Hard %1$s</string>
+    <string name="gym_interval_easy_running">Easy %1$s</string>
+    <string name="gym_notif_hard">Go hard</string>
+    <string name="gym_notif_hard_body">Interval %1$d of %2$d</string>
+    <string name="gym_notif_easy">Easy now</string>
+    <string name="gym_notif_easy_body">Slow down and breathe.</string>
+    <string name="gym_notif_next_interval">Time for the next interval.</string>
+    <string name="gym_notif_intervals_done">Intervals done</string>
+    <string name="gym_notif_intervals_done_body">Walk it out for a few minutes.</string>
+    <string name="gym_add_intervals">Add VO2 max intervals</string>
+    <string name="gym_interval_easier">Easier level</string>
+    <string name="gym_interval_harder">Harder level</string>
+    <string name="gym_interval_line">%1$s km/h · %2$s%%</string>
+    <string name="gym_interval_speed_only">%1$s km/h</string>
+    <string name="gym_interval_done_plain">Done</string>
+    <plurals name="gym_intervals_count">
+        <item quantity="one">%1$d interval</item>
+        <item quantity="other">%1$d intervals</item>
+    </plurals>
+
+    <!-- Program builder (Phase 2) -->
+    <string name="gym_builder_title">Build a program</string>
+    <string name="gym_builder_split">Week</string>
+    <string name="gym_split_one_leg">One leg day, upper days</string>
+    <string name="gym_split_full">Full body</string>
+    <string name="gym_split_upper_lower">Upper / lower</string>
+    <string name="gym_split_ppl">Push / pull / legs</string>
+    <string name="gym_builder_days">Days a week</string>
+    <string name="gym_builder_optional">Optional 4th day (upper)</string>
+    <string name="gym_builder_minutes">Session length</string>
+    <string name="gym_minutes_value">%1$d min</string>
+    <string name="gym_builder_cardio">VO2 max intervals</string>
+    <string name="gym_cardio_none">None</string>
+    <string name="gym_cardio_treadmill">Treadmill</string>
+    <string name="gym_cardio_bike">Bike</string>
+    <string name="gym_cardio_rower">Rower</string>
+    <string name="gym_builder_level">Starting level</string>
+    <string name="gym_builder_level_value">%1$d of %2$d</string>
+    <string name="gym_builder_cardio_note">Intervals close every day except leg days, and move up a level after two complete sessions.</string>
+    <string name="gym_builder_day_minutes">About %1$d min</string>
+    <string name="gym_builder_weekly">Hard sets a week per muscle</string>
+    <string name="gym_builder_weekly_note">Core days only. 10 to 20 is the range that builds muscle; this starts low so there is room to add.</string>
+    <string name="gym_builder_create">Create routines</string>
+    <string name="gym_builder_replace_note">This replaces the current program. Its routines stay in your list.</string>
+    <string name="gym_builder_equipment_note">Uses only the equipment you ticked.</string>
+    <string name="gym_sets_reps">%1$d × %2$d–%3$d</string>
+    <string name="gym_day_legs">Legs</string>
+    <string name="gym_day_upper_a">Upper A</string>
+    <string name="gym_day_upper_b">Upper B</string>
+    <string name="gym_day_upper_c">Upper C</string>
+    <string name="gym_day_full_a">Full body A</string>
+    <string name="gym_day_full_b">Full body B</string>
+    <string name="gym_day_full_c">Full body C</string>
+    <string name="gym_day_lower_a">Lower A</string>
+    <string name="gym_day_lower_b">Lower B</string>
+    <string name="gym_day_push_a">Push A</string>
+    <string name="gym_day_pull_a">Pull A</string>
+    <string name="gym_day_legs_a">Legs A</string>
+    <string name="gym_day_push_b">Push B</string>
+    <string name="gym_day_pull_b">Pull B</string>
+    <string name="gym_day_legs_b">Legs B</string>
+
+    <!-- Equipment names -->
+    <string name="gym_eq_barbell">Barbell</string>
+    <string name="gym_eq_dumbbell">Dumbbells</string>
+    <string name="gym_eq_ez_bar">EZ curl bar</string>
+    <string name="gym_eq_kettlebell">Kettlebells</string>
+    <string name="gym_eq_cable">Cable machine</string>
+    <string name="gym_eq_machine">Machines</string>
+    <string name="gym_eq_bands">Resistance bands</string>
+    <string name="gym_eq_medicine_ball">Medicine ball</string>
+    <string name="gym_eq_exercise_ball">Exercise ball</string>
+    <string name="gym_eq_foam_roll">Foam roller</string>
+    <string name="gym_eq_body_only">Bodyweight</string>
+    <string name="gym_eq_other">Other</string>
+
+    <!-- Muscle names -->
+    <string name="gym_m_chest">Chest</string>
+    <string name="gym_m_shoulders">Shoulders</string>
+    <string name="gym_m_triceps">Triceps</string>
+    <string name="gym_m_biceps">Biceps</string>
+    <string name="gym_m_forearms">Forearms</string>
+    <string name="gym_m_lats">Lats</string>
+    <string name="gym_m_middle_back">Middle back</string>
+    <string name="gym_m_traps">Traps</string>
+    <string name="gym_m_lower_back">Lower back</string>
+    <string name="gym_m_abdominals">Abs</string>
+    <string name="gym_m_neck">Neck</string>
+    <string name="gym_m_quadriceps">Quads</string>
+    <string name="gym_m_hamstrings">Hamstrings</string>
+    <string name="gym_m_glutes">Glutes</string>
+    <string name="gym_m_calves">Calves</string>
+    <string name="gym_m_adductors">Adductors</string>
+    <string name="gym_m_abductors">Abductors</string>
+
+    <!-- Movement patterns -->
+    <string name="gym_p_squat">Squat</string>
+    <string name="gym_p_hinge">Hinge</string>
+    <string name="gym_p_lunge">Lunge</string>
+    <string name="gym_p_horizontal_push">Horizontal push</string>
+    <string name="gym_p_vertical_push">Vertical push</string>
+    <string name="gym_p_horizontal_pull">Horizontal pull</string>
+    <string name="gym_p_vertical_pull">Vertical pull</string>
+    <string name="gym_p_carry">Carry</string>
+    <string name="gym_p_isolation">Isolation</string>
+    <string name="gym_p_core">Core</string>
+    <!-- Live heart rate on the workout screen (Phase 3). -->
+    <string name="gym_hr_label">Heart rate</string>
+    <string name="gym_hr_value">%1$d bpm</string>
+    <string name="gym_hr_value_zone">%1$d bpm · Z%2$d</string>
+    <string name="gym_hr_none">– bpm</string>
+    <!-- Body tracking (docs/DECISIONS.md, D-040 to D-042) -->
+    <string name="gym_body">Body</string>
+    <string name="gym_body_home_average">7-day average %1$s kg</string>
+    <string name="gym_body_home_subtitle">Weight, waist, photos and strength</string>
+    <string name="gym_body_weight">Weight</string>
+    <string name="gym_body_kg">%1$s kg</string>
+    <string name="gym_body_cm">%1$s cm</string>
+    <plurals name="gym_body_average_from">
+        <item quantity="one">7-day average, from %d weigh-in</item>
+        <item quantity="other">7-day average, from %d weigh-ins</item>
+    </plurals>
+    <string name="gym_body_change">Last 2 weeks: %1$s kg (%2$s)</string>
+    <string name="gym_body_change_waiting">The 2-week change shows once each of the two weeks has 3 weigh-ins.</string>
+    <string name="gym_body_weight_intro">Weigh yourself each morning, before eating. The 7-day average smooths out the day-to-day swings.</string>
+    <string name="gym_body_weight_today">Today (kg)</string>
+    <string name="gym_body_weight_kg">Weight (kg)</string>
+    <string name="gym_body_weight_invalid">Enter a weight from 20 to 400 kg.</string>
+    <string name="gym_body_update">Update</string>
+    <string name="gym_body_waist">Waist</string>
+    <string name="gym_body_waist_intro">Measure around the navel once a week, at the same time of day, standing relaxed.</string>
+    <string name="gym_body_measured_on">Measured %1$s</string>
+    <string name="gym_body_due_now">Due now</string>
+    <string name="gym_body_due_on">Next one %1$s</string>
+    <string name="gym_body_length_today">Today (cm)</string>
+    <string name="gym_body_length_invalid">Enter a length from 10 to 300 cm.</string>
+    <string name="gym_body_other">Other measurements</string>
+    <string name="gym_body_other_hint">Optional, whenever you like. Tap one to enter today\'s.</string>
+    <string name="gym_body_neck">Neck</string>
+    <string name="gym_body_chest">Chest</string>
+    <string name="gym_body_hips">Hips</string>
+    <string name="gym_body_arm">Upper arm</string>
+    <string name="gym_body_thigh">Thigh</string>
+    <string name="gym_body_entry_title">%1$s today</string>
+    <string name="gym_body_value_on">%1$s cm · %2$s</string>
+    <string name="gym_body_photos">Progress photos</string>
+    <string name="gym_body_photos_intro">A photo a month, in the same spot, light and pose, shows changes the scale misses.</string>
+    <string name="gym_body_photo_due">A new photo is due.</string>
+    <string name="gym_body_photo_next">Next photo %1$s.</string>
+    <string name="gym_body_take_photo">Take photo</string>
+    <string name="gym_body_pick_photo">From gallery</string>
+    <string name="gym_body_photos_private">Photos are kept in the app\'s private storage on this phone. They are never uploaded, shared or backed up.</string>
+    <string name="gym_body_photo_unreadable">This photo cannot be read.</string>
+    <string name="gym_body_close">Close</string>
+    <string name="gym_body_photo_delete_confirm">Delete this photo? It cannot be undone.</string>
+    <string name="gym_body_camera_refused">Taking a photo needs the camera permission. You can pick one from the gallery instead.</string>
+    <string name="gym_body_no_camera">No camera app was found. You can pick a photo from the gallery instead.</string>
+    <string name="gym_body_trends">Trends</string>
+    <string name="gym_body_range_month">1 month</string>
+    <string name="gym_body_range_quarter">3 months</string>
+    <string name="gym_body_range_year">1 year</string>
+    <string name="gym_body_range_all">All</string>
+    <string name="gym_body_weight_chart_empty">The weight chart draws once this range has two weigh-ins.</string>
+    <string name="gym_body_weighin">Weigh-in</string>
+    <string name="gym_body_average">7-day average</string>
+    <string name="gym_body_weight_readout">%1$s · average %2$s kg · weigh-in %3$s kg</string>
+    <string name="gym_body_weight_readout_short">%1$s · average %2$s kg</string>
+    <string name="gym_body_weight_description">Weight chart: 7-day average from %1$s to %2$s kg</string>
+    <string name="gym_body_length_readout">%1$s · %2$s cm</string>
+    <string name="gym_body_waist_description">Waist chart: from %1$s to %2$s cm</string>
+    <string name="gym_body_strength">Strength</string>
+    <string name="gym_body_strength_intro">Estimated 1-rep max per main lift: each session\'s best working set by the Epley formula, from sets of 10 reps or fewer.</string>
+    <string name="gym_body_strength_empty">A main lift shows here after two sessions in this range.</string>
+    <string name="gym_body_lift_summary">Latest %1$s kg · best %2$s kg · %3$s kg since %4$s</string>
+    <string name="gym_body_lift_readout">%1$s · %2$s kg</string>
+    <string name="gym_body_lift_description">%1$s chart: estimated 1-rep max from %2$s to %3$s kg</string>
+    <string name="gym_body_weighins">Weigh-ins</string>
+    <string name="gym_body_weighins_empty">No weigh-ins in this range yet.</string>
+    <string name="gym_body_sample_title">Sample data</string>
+    <string name="gym_body_sample_text">Made-up data, to show the trends. Nothing on this screen is saved, and insights do not read it.</string>
+    <string name="gym_body_sample_off">Turn off</string>
+
+    <!-- Phase 6 AI program draft (D-046). -->
+    <string name="gym_ai_title">AI draft (optional)</string>
+    <string name="gym_ai_intro">Ask an AI for a program from these days, this session length and your equipment. It is a suggestion to read: the builder above makes routines, or you enter the draft yourself.</string>
+    <string name="gym_ai_goal">Goal</string>
+    <string name="gym_ai_goal_default">Build muscle and strength</string>
+    <string name="gym_ai_notes">Notes, such as an injury (optional)</string>
+    <string name="gym_ai_uses">Uses %1$s. %2$s</string>
+    <string name="gym_ai_goes_to_server">Your answers here go to your own server.</string>
+    <string name="gym_ai_goes_to_anthropic">Your answers here are sent to Anthropic.</string>
+    <string name="gym_ai_on_device">The on-device model does not draft programs. Choose a local server or Claude for program drafts in More, AI, or use Copy for Claude.</string>
+    <string name="gym_ai_no_ai">No AI is chosen for program drafts. Choose one in More, AI, or use Copy for Claude.</string>
+    <string name="gym_ai_run">Draft with AI</string>
+    <string name="gym_ai_reading">Drafting a program…</string>
+    <string name="gym_ai_clip_label">Program question</string>
+    <string name="gym_effort_title">How hard was it?</string>
+    <string name="gym_effort_hint">The whole session, from 1 (very easy) to 10 (as hard as you can). Optional; it sharpens the training load in the insights.</string>
+    <string name="gym_banner_load_high">Training load: this week runs %1$s times your 4-week average. Keep today steady rather than adding more.</string>
+</resources>

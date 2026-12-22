@@ -20,7 +20,6 @@ import com.noop.analytics.DayCycleIntelligenceIntegration
 import com.noop.analytics.CircadianEngine
 import com.noop.analytics.V5HealthSignals
 import com.noop.analytics.RegistryDayOwnerSource
-import com.noop.analytics.RestScorer
 import com.noop.analytics.RouteMath
 import com.noop.analytics.SleepMark
 import com.noop.analytics.SleepMarkType
@@ -1057,8 +1056,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (days.size >= 14) IllnessAlertNotifier.onEvaluated(appContext, _healthAlert.value)
                 // Morning recap (#517) — opt-in, default OFF. Once today's row carries a banked night
                 // (totalSleepMin != null), post a one-per-day Charge + Rest recap. recovery == Charge;
-                // Rest is recomputed from the night's totals via RestScorer (the same single source of
-                // truth Trends/Insights use). The notifier's persisted day gate makes this safe to call
+                // Rest is the day's own shown score (FORK: FC-013, the resolver Today reads). The notifier's persisted day gate makes this safe to call
                 // on every republish. Honest: a night with only one of the two scores omits the other.
                 _today.value?.let { todayRow ->
                     if (todayRow.totalSleepMin != null) {
@@ -1068,7 +1066,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             // otherwise the midnight rollover re-fires last night's recap for late-nighters (#567).
                             reportDay = todayRow.day,
                             chargePct = todayRow.recovery.scorePctOrNull(),
-                            restPct = RestScorer.restFromDaily(todayRow).scorePctOrNull(),
+                            restPct = com.noop.ui.aura.RestReading.byDay(repository, activeStrapId, from = todayRow.day)[todayRow.day].scorePctOrNull(),
                         )
                     }
                     // #593: once-a-day optimal-strain-reached nudge. Convert the stored 0-100 Effort to the
@@ -1129,10 +1127,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         appContext,
                         WidgetSnapshot(
                             recoveryPct = anchorRow?.recovery?.roundToInt(),
-                            // Rest = the sleep_performance composite from THIS row's banked stage figures
-                            // (pure, honest-null until last night is scored); Effort = the 0–100 strain. (#516)
-                            restPct = anchorRow?.let { RestScorer.restFromDaily(it)?.roundToInt() },
+                            // FORK: Rest through the resolver Today reads, on Today's own day (FC-013), honest-null
+                            // until a recent night is scored; Effort = the 0–100 strain. (#516)
+                            restPct = com.noop.ui.aura.RestReading.today(repository, activeStrapId, _today.value?.day ?: logicalKey)?.roundToInt(),
                             effortPct = anchorRow?.strain?.roundToInt(),
+                            effort = anchorRow?.strain, // FORK: FC-013.
                             heartRate = live.heartRate,
                             // The ACTIVE device's charge (#2075): a ring reports its own and does not
                             // funnel into live.batteryPct, so publishing that put the strap's number on

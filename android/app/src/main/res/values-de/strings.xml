@@ -759,7 +759,7 @@
     <string name="l10n_onboarding_screen_dark_ae1ef014">Dunkel</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_06356290">Geschätzte maximale Herzfrequenz · %1$s bpm</string>
     <string name="l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_622da889">Geschätzte maximale Herzfrequenz %1$s bpm</string>
-    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">Jeder Herzschlag, jede Nacht und jeder Tag ergeben ein persönliches Gesamtbild. Willkommen bei NOOP.</string>
+    <string name="l10n_onboarding_screen_every_beat_every_night_every_day_ab536123">Jeder Herzschlag, jede Nacht und jeder Tag ergeben ein persönliches Gesamtbild. Willkommen bei Nightjar.</string>
     <string name="l10n_onboarding_screen_find_your_strap_fe460461">Finde deinen Strap</string>
     <string name="l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d">Health Connect ist auf diesem Gerät nicht verfügbar.</string>
     <string name="l10n_onboarding_screen_height_3f608b49">Größe</string>
@@ -783,7 +783,7 @@
     <string name="l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783">Du kannst währenddessen fortfahren</string>
     <string name="l10n_onboarding_screen_watch_your_heart_live_8c9c1267">Dein Puls in Echtzeit</string>
     <string name="l10n_onboarding_screen_weight_69c0b815">Gewicht</string>
-    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Was NOOP kann</string>
+    <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Was Nightjar kann</string>
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">Was dich erwartet</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">Verbindung hergestellt</string>
     <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Dein Weg mit NOOP beginnt hier.</string>
@@ -1925,7 +1925,7 @@
     <string name="onboarding_cta_begin">Loslegen</string>
     <string name="onboarding_cta_continue">Weiter</string>
     <string name="onboarding_cta_save_continue">Speichern und weiter</string>
-    <string name="onboarding_cta_enter">NOOP starten</string>
+    <string name="onboarding_cta_enter">Nightjar starten</string>
     <string name="onboarding_three_promises">Drei klare Versprechen.</string>
     <string name="onboarding_recovery_body">Ein übersichtlicher Ring bündelt HRV, Ruhepuls und Schlaf und zeigt dir, ob heute Leistung oder Erholung angesagt ist.</string>
     <string name="onboarding_live_hr_body">Verbinde dein WHOOP, einen Herzfrequenzgurt oder ein Fitnessgerät und verfolge jeden Herzschlag in Echtzeit – mit Herzfrequenzzonen, die zu deinem Profil passen. Du hast bereits Daten aus anderen Quellen? Importiere sie aus WHOOP, Apple Health, Oura, Fitbit oder Garmin.</string>
